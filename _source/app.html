@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidebook – Fisch wiki: every fish, rod, bait and mutation</title>
+<meta name="description" content="Tidebook is a fast, searchable Fisch guide: __NFISH__ fish and __NRODS__ rods with pictures, locations, bait, weather, values, mutations, enchants and a value calculator.">
+<link rel="canonical" href="__BASE__/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tidebook"><meta property="og:title" content="Tidebook – Fisch wiki and bestiary"><meta property="og:description" content="Every Fisch fish and rod with pictures, filters and a value calculator."><meta property="og:url" content="__BASE__/"><meta property="og:image" content="__BASE__/img/hero.webp">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday/game: a fan bestiary that feels like opening the in-game journal
+   IDEA the Fisch bestiary book: icon cards edged in the game's rarity colours, over the sea
+   PICTURE Fischipedia's screenshot of Moosewood in fog, full bleed, with the search on it
+   COLOUR ocean #0a2a40 ground, foam #64f0d2, buoy coral #ff6b57; rarity colours from Fischipedia
+   TYPE Fredoka (chunky, Roblox-like) + Nunito
+   LAYOUT hero with title, counts and search; then full-width bands: bestiary, rods, islands, bait, mutations, enchants */
+:root{color-scheme:dark;--bg:#0a2a40;--deep:#06192a;--panel:#0f3a57;--panel2:#134766;--line:#1d5a7e;--ink:#ecfbff;--mute:#a3c9da;--foam:#64f0d2;--coral:#ff6b57;--sand:#ffe2a8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,46px)}
+a{color:var(--foam)}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:70ch;margin:8px 0 20px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{background:var(--deep);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.card:focus-visible{outline:3px solid var(--foam);outline-offset:2px}
+button{cursor:pointer}
+.chip{border:2px solid var(--line);background:var(--deep);border-radius:99px;padding:7px 14px;min-height:40px;font-weight:800;color:var(--mute);white-space:nowrap}
+.chip:hover{border-color:var(--foam);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--foam);border-color:var(--foam);color:#04121c}
+.btn{background:var(--coral);color:#1b0803;border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-weight:800;font-family:Fredoka,sans-serif;font-size:17px}
+.ic{display:block;flex:none;background-repeat:no-repeat;image-rendering:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--sand);font-weight:800;font-size:14px;padding:10px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+th[data-k]{cursor:pointer}th[data-k]:hover{color:var(--foam)}
+td{padding:8px;border-bottom:1px solid #164a6a;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:40;background:#06192af0;backdrop-filter:blur(8px);border-bottom:2px solid var(--line)}
+.nav .wrap{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;padding:8px max(4vw,16px)}
+.logo{font-family:Fredoka,sans-serif;font-weight:700;font-size:26px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+.links{display:flex;gap:2px 16px;flex-wrap:wrap}
+.links a{color:var(--mute);text-decoration:none;font-weight:800;padding:8px 0}
+.links a:hover{color:var(--foam)}
+</style>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="#top"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#64f0d2"/><path d="M6 18c5-8 14-9 19-3l4-3-1 6 1 6-4-3c-5 6-14 5-19-3z" fill="#06192a"/><circle cx="11" cy="17" r="1.8" fill="#64f0d2"/></svg>Tidebook</a>
+  <div class="gsearch nsearch"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#64f0d2" stroke-width="3"/><path d="M15 15l6 6" stroke="#64f0d2" stroke-width="3" stroke-linecap="round"/></svg><label for="q2" style="position:absolute;left:-9999px">Search Tidebook</label><input id="q2" type="search" placeholder="Search fish, rods, bait, islands…  ( / )" autocomplete="off" role="combobox" aria-controls="res2" aria-expanded="false"><div class="results" id="res2" role="listbox"></div></div>
+  <div class="links"><a href="#bestiary">Bestiary</a><a href="#rods">Rods</a><a href="#islands">Islands</a><a href="#bait">Bait</a><a href="#mutations">Mutations</a><a href="#enchants">Enchants</a></div>
+</div></nav>
+
+<style>
+.hero{position:relative;min-height:min(78svh,640px);display:flex;align-items:flex-end;background:#6f8fa8 center 60%/cover no-repeat;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0a2a4000 30%,#0a2a40cc 72%,var(--bg))}
+.hero .wrap{width:100%;padding:0 max(4vw,16px) clamp(28px,5vw,56px)}
+.hero h1{font-size:clamp(52px,9vw,104px);color:#fff;text-shadow:0 4px 0 #06192a,0 8px 30px #06192a88}
+.hero p{font-size:clamp(17px,2vw,21px);max-width:44ch;margin:10px 0 18px;font-weight:700;text-shadow:0 2px 10px #06192a}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.counts span{background:#06192acc;border:2px solid var(--line);border-radius:14px;padding:6px 14px;font-weight:800}
+.counts b{font-family:Fredoka,sans-serif;font-size:22px;color:var(--foam);margin-right:6px}
+.gsearch{position:relative;max-width:620px}
+.gsearch input{font-size:18px;padding:14px 16px 14px 48px;min-height:56px;border-color:var(--foam);background:#06192aee;border-radius:16px}
+.gsearch svg{position:absolute;left:16px;top:18px}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--deep);border:2px solid var(--line);border-radius:14px;max-height:360px;overflow:auto;z-index:30;display:none}
+.results.on{display:block}
+.results button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #164a6a;padding:8px 12px;min-height:52px}
+.results button:hover,.results button:focus{background:var(--panel)}
+.results small{color:var(--mute);margin-left:auto;white-space:nowrap}
+.results h4{margin:0;padding:8px 12px 4px;font:800 13px Nunito,sans-serif;color:var(--sand);background:#041220;position:sticky;top:0}
+.results button.act{background:var(--panel)}
+.results .all{min-height:40px;color:var(--foam);font-weight:800;font-size:14px}
+.badge{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;font:700 12px Fredoka,sans-serif;color:#06192a}
+.nsearch{flex:1 1 280px;max-width:440px;order:0}
+.nsearch input{font-size:16px;min-height:44px;padding:8px 12px 8px 40px;border-radius:12px;border-color:var(--line);background:var(--deep)}
+.nsearch input:focus{border-color:var(--foam)}
+.nsearch svg{left:13px;top:13px}
+.nsearch .results{max-height:min(70svh,520px)}
+@media(max-width:760px){.nsearch{flex-basis:100%;max-width:none;order:3}}
+.status{color:var(--sand);font-weight:800;min-height:1.5em}
+</style>
+<header class="hero" id="top"><div class="wrap">
+  <h1>Tidebook</h1>
+  <p>A cleaner Fisch bestiary. Every fish, rod, bait and mutation from Fischipedia, with pictures, filters and a value calculator.</p>
+  <div class="counts" id="counts"></div>
+  <div class="gsearch">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#64f0d2" stroke-width="3"/><path d="M15 15l6 6" stroke="#64f0d2" stroke-width="3" stroke-linecap="round"/></svg>
+    <label for="q" style="position:absolute;left:-9999px">Search everything</label>
+    <input id="q" type="search" placeholder="Search any fish, rod, bait, island, mutation or enchant…" autocomplete="off">
+    <div class="results" id="res"></div>
+  </div>
+  <p class="status" id="status">Reeling in data…</p>
+</div></header>
+
+<style>
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:800}
+.rars{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rars .chip{display:flex;align-items:center;gap:6px}
+.rars i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px;color:var(--mute);font-size:14px}
+.bar label{display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer}
+.bar input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--foam)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;color:var(--ink);transition:transform .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--rc,var(--foam))}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:6px;border-radius:14px 14px 0 0;background:var(--rb,var(--rc))}
+.card .art{width:72px;height:72px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#ffffff14,#0000 70%)}
+.card b{font-size:15px;line-height:1.2}
+.card small{font-size:13px;color:var(--mute)}
+.rtag{display:inline-block;font-size:13px;font-weight:800;padding:1px 9px;border-radius:99px;color:#06192a;background:var(--rb,var(--rc));white-space:nowrap}
+.more{display:flex;justify-content:center;margin-top:16px}
+.empty{padding:30px;text-align:center;color:var(--mute);grid-column:1/-1}
+</style>
+<section class="band" id="bestiary"><div class="wrap">
+  <h2>Bestiary</h2>
+  <p class="lede">Pick the conditions you're fishing in. Fischipedia lists weather, time, season and bait as preferences that raise the odds, not hard requirements, so a fish shows up when it isn't picky about a condition.</p>
+  <div class="filters">
+    <label>Name<input id="fName" type="search" placeholder="e.g. Megalodon"></label>
+    <label>Island or area<select id="fArea"></select></label>
+    <label>Season<select id="fSea"><option value="">Any</option><option>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option></select></label>
+    <label>Weather<select id="fWea"><option value="">Any</option><option>Clear</option><option>Rain</option><option>Foggy</option><option>Windy</option><option>Stormy</option></select></label>
+    <label>Time<select id="fTim"><option value="">Any</option><option>Day</option><option>Night</option></select></label>
+    <label>Bait<select id="fBait"></select></label>
+    <label>Sort by<select id="fSort"><option value="r">Rarity</option><option value="n">Name</option><option value="v">Average value</option><option value="kg">Average weight</option></select></label>
+  </div>
+  <div class="rars" id="fRars"></div>
+  <div class="bar"><label><input type="checkbox" id="fLim"> Include limited and event fish</label><label><input type="checkbox" id="fCage"> Crab cage catches only</label><span id="fCount" style="margin-left:auto"></span><button class="chip" id="fReset">Clear filters</button></div>
+  <div class="grid" id="fishGrid"></div>
+  <div class="more"><button class="btn" id="fMore" hidden>Show more fish</button></div>
+</div></section>
+
+<style>
+#rods{background:var(--deep)}
+.rcard{flex-direction:row;align-items:center;text-align:left;gap:12px;padding:12px}
+.rcard .art{width:64px;height:64px}
+.rgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.rcard .meta{display:flex;flex-direction:column;gap:2px;flex:1}
+.mini{display:grid;grid-template-columns:repeat(4,auto);gap:2px 10px;font-size:13px;color:var(--mute);margin-top:4px}
+.mini span{display:flex;flex-direction:column;line-height:1.25}
+.mini b{color:var(--ink);font-size:13px}
+.cmpbtn{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--mute);font-weight:800;font-size:18px;line-height:1}
+.cmpbtn[aria-pressed=true]{background:var(--foam);color:#04121c;border-color:var(--foam)}
+.cmp{background:var(--panel);border:2px solid var(--foam);border-radius:18px;padding:16px;margin-bottom:18px}
+.cmp h3{font-size:24px;margin-bottom:10px}
+.cmpcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.cmpcol{display:flex;flex-direction:column;gap:8px}
+.cmpcol .hd{display:flex;align-items:center;gap:10px;font-weight:800}
+.sbar{display:grid;grid-template-columns:82px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:14px}
+.sbar .t{height:12px;background:var(--deep);border-radius:99px;overflow:hidden}
+.sbar .t b{display:block;height:100%;border-radius:99px}
+.sbar .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sbar.win .v{color:var(--foam)}
+</style>
+<section class="band" id="rods"><div class="wrap">
+  <h2>Rods</h2>
+  <p class="lede">All rods in the Fischipedia list. Tap the + on up to three rods to compare them stat by stat. Click a rod for its full details.</p>
+  <div class="cmp" id="cmp" hidden></div>
+  <div class="filters">
+    <label>Name<input id="rName" type="search" placeholder="e.g. Steady Rod"></label>
+    <label>How you get it<select id="rHow"><option value="">Any</option><option>Purchasing</option><option>Crafting</option><option>Bestiary</option><option>Quest or NPC</option><option>Limited</option></select></label>
+    <label>Sort by<select id="rSort"><option value="luck">Luck</option><option value="lure">Lure speed</option><option value="ctl">Control</option><option value="res">Resilience</option><option value="kg">Max kg</option><option value="price">Price</option><option value="n">Name</option></select></label>
+    <label>Price up to (C$)<input id="rMax" type="number" min="0" step="1000" placeholder="No limit" inputmode="numeric"></label>
+  </div>
+  <div class="bar"><label><input type="checkbox" id="rObt" checked> Obtainable now only</label><span id="rCount" style="margin-left:auto"></span></div>
+  <div class="grid rgrid" id="rodGrid"></div>
+  <div class="more"><button class="btn" id="rMore" hidden>Show more rods</button></div>
+</div></section>
+
+<style>
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.isl{position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink);text-align:left;padding:0}
+.isl:hover{border-color:var(--foam)}
+.isl .ph{aspect-ratio:16/9;background-repeat:no-repeat;background-size:600% auto}
+.isl .cap{padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.isl b{font-family:Fredoka,sans-serif;font-size:19px}
+.isl small{color:var(--mute)}
+</style>
+<section class="band" id="islands"><div class="wrap">
+  <h2>Islands</h2>
+  <p class="lede">The 30 major locations Fischipedia lists. Click one to open its fish in the bestiary, or see <a href="islands/index.html">every island's own page</a>. GPS is from each location's wiki page.</p>
+  <div class="igrid" id="islGrid"></div>
+</div></section>
+
+<style>
+#bait{background:var(--deep)}
+.nm{display:flex;align-items:center;gap:10px;font-weight:800}
+</style>
+<section class="band" id="bait"><div class="wrap">
+  <h2>Bait</h2>
+  <p class="lede">Preferred luck helps only the fish that favour that bait; universal luck helps every catch. Click a heading to sort.</p>
+  <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><label>Name<input id="bName" type="search" placeholder="e.g. Truffle Worm"></label><label>Rarity<select id="bRar"></select></label></div>
+  <div class="scroll"><table id="baitT"><thead><tr><th data-k="n">Bait</th><th data-k="r">Rarity</th><th data-k="p" class="n">Pref. luck</th><th data-k="u" class="n">Univ. luck</th><th data-k="res" class="n">Resil.</th><th data-k="lure" class="n">Lure</th><th>Ability</th><th>Where to get</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.mtwo{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
+.mlist{display:grid;gap:4px;max-height:640px;overflow:auto;padding-right:6px}
+.mrow{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:15px;padding:4px 0}
+.mrow .t{height:16px;border-radius:5px;background:var(--deep);overflow:hidden}
+.mrow .t b{display:block;height:100%;border-radius:5px}
+.mrow .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.mrow small{display:block;color:var(--mute);font-size:13px;line-height:1.25}
+.calc{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;position:sticky;top:80px}
+.calc label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:800}
+.calc .out{background:var(--foam);color:#04121c;border-radius:14px;padding:14px 16px}
+.calc .big{font-family:Fredoka,sans-serif;font-size:clamp(36px,5vw,52px);line-height:1;white-space:nowrap}
+.calc ol{margin:6px 0 0;padding-left:20px;font-weight:700;font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:860px){.mtwo{grid-template-columns:minmax(0,1fr)}.calc{position:static}}
+</style>
+<section class="band" id="mutations"><div class="wrap">
+  <h2>Mutations and value calculator</h2>
+  <p class="lede">Each mutation multiplies a fish's sell value. Attributes such as Big, Giant, Shiny and Sparkling stack on top. A fish's value is its C$ per kg times its weight, then the multipliers.</p>
+  <div class="mtwo">
+    <div>
+      <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))"><label>Name<input id="mName" type="search" placeholder="e.g. Aurora"></label><label>Type<select id="mType"></select></label></div>
+      <div class="mlist" id="mList"></div>
+    </div>
+    <div class="calc" id="calcBox">
+      <h3 style="font-size:26px">What's it worth?</h3>
+      <label>Fish<input id="cFish" list="fishList" placeholder="Type a fish name"></label>
+      <datalist id="fishList"></datalist>
+      <div class="two"><label>Weight (kg)<input id="cKg" type="number" min="0" step="0.1" inputmode="decimal"></label><label>C$ per kg<input id="cCk" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+      <label>Mutation<select id="cMut"></select></label>
+      <div class="rars" id="cAttr" style="margin:0"></div>
+      <div class="out"><div style="font-weight:800">Sells for about</div><div class="big" id="cOut">0 C$</div><ol id="cSteps"></ol></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#enchants{background:var(--deep)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ench{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px}
+.ench b{font-family:Fredoka,sans-serif;font-size:20px;color:var(--foam);display:block}
+.ench p{margin:4px 0 0;font-size:15px}
+</style>
+<section class="band" id="enchants"><div class="wrap">
+  <h2>Enchants</h2>
+  <p class="lede">Grouped by the relic or system that rolls them, as Fischipedia's Enchanting page lists them.</p>
+  <div class="tabs" id="eTabs"></div>
+  <div class="egrid" id="eGrid"></div>
+</div></section>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;background:#020a12cc;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.sheet{background:var(--panel);border:2px solid var(--rc,var(--line));border-radius:22px;max-width:560px;width:100%;max-height:90svh;overflow:auto;padding:22px;position:relative}
+.sheet .top{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.sheet .art{width:110px;height:110px;display:grid;place-items:center;border-radius:20px;background:radial-gradient(circle,#ffffff1f,#0000 70%);flex:none}
+.sheet h3{font-size:32px}
+.sheet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;font-size:15px}
+.sheet dt{color:var(--mute);font-weight:800}
+.sheet dd{margin:0}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--deep);font-size:22px;color:var(--ink)}
+footer{background:#041220;color:var(--mute);font-size:14px}
+.seo{columns:4 200px;font-size:14px;padding-left:18px;margin:10px 0 0}.seo li{break-inside:avoid}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="sheet" id="sheet"></div></div>
+
+<footer class="band"><div class="wrap">
+  <p style="margin:0 0 6px"><b style="font-family:Fredoka,sans-serif;font-size:22px;color:var(--ink)">Tidebook</b></p>
+  <p style="margin:0;max-width:80ch">An unofficial fan guide to Fisch on Roblox, not affiliated with the game's developers or Roblox. All data and images come from <a href="https://fischipedia.org/wiki/Fisch_Wiki">Fischipedia, the official Fisch Wiki</a>, and its contributors, used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; Tidebook is shared under the same licence and is non-commercial. Snapshot taken <span id="snap">__FETCHED__</span>; the live game may have changed since.</p>
+  <p style="margin:10px 0 0">Reference pages: <a href="bait.html">Bait</a> · <a href="mutations.html">Mutations</a> · <a href="enchants.html">Enchants</a> · <a href="islands/index.html">Islands</a></p>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">Every fish and rod page</summary><!--SEO_LINKS--></details>
+</div></footer>
+
+<script>
+{
+const A={data:'data.json',icons:'img/icons.webp',bait:'img/bait.webp',hero:'img/hero.webp',locs:'img/locs.webp'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n===Infinity?'Unlimited':(n==null||isNaN(n))?'—':(Math.abs(n)>=1e12?n.toExponential(1):Math.round(n).toLocaleString('en-GB'));
+const fmt2=n=>(n==null||isNaN(n))?'—':(+n).toLocaleString('en-GB',{maximumFractionDigits:2});
+const num=s=>{if(s==null||s==='')return NaN;const t=String(s).replace(/,/g,'').replace(/kg|%|C\$/g,'').trim();if(/^-?inf/.test(t))return t.startsWith('-')?-Infinity:Infinity;return parseFloat(t)};
+$('#top').style.backgroundImage=`url(${A.hero})`;
+
+const RARS=[['trash','Trash','#919191'],['common','Common','#8ebbbf'],['uncommon','Uncommon','#a1ffa9'],['unusual','Unusual','#c087c6'],['rare','Rare','#776cb5'],['legendary','Legendary','#f0b56d'],['mythic','Mythic','#ff3e78'],['exotic','Exotic','#ffdf80','linear-gradient(90deg,#ff8080,#ffdf80,#bfff80,#80ff9f,#80ffff,#9f80ff)'],['secret','Secret','#dddddd','linear-gradient(90deg,#828282,#ffffff,#828282)'],['relic','Relic','#78ffb7'],['fragment','Fragment','#ff3f05'],['gemstone','Gemstone','#ac39ff'],['divine-secret','Divine Secret','#b4a0ff','linear-gradient(90deg,#7575ff,#e0bcff,#8a5cff)'],['apex','Apex','#ff0000'],['seed','Seed','#afff2f'],['event','Event','#4a64d9'],['limited-plus','Limited+','#ffb949','linear-gradient(90deg,#4a64d9,#ffb949,#4a64d9)']];
+const RI=Object.fromEntries(RARS.map((r,i)=>[r[0],i]));
+const RK=k=>['seed','event','limited-plus'].includes(k)?-1:(RI[k]??-1);
+const rc=k=>{const r=RARS[RI[k]]||['', k||'Unknown','#a3c9da'];return `--rc:${r[2]};${r[3]?`--rb:${r[3]};`:''}`};
+const rname=k=>(RARS[RI[k]]||[,k||'Unknown'])[1];
+const rtag=k=>`<span class="rtag" style="${rc(k)}">${esc(rname(k))}</span>`;
+let D=null,M={};
+const icon=(i,s,sheet)=>{if(i==null||i<0)return `<span class="ic" style="width:${s}px;height:${s}px;border-radius:50%;background:#ffffff12"></span>`;const cols=sheet==='bait'?M.baitCols:M.iconCols,url=sheet==='bait'?A.bait:A.icons;return `<span class="ic" style="width:${s}px;height:${s}px;background-image:url(${url});background-size:${cols*s}px auto;background-position:-${(i%cols)*s}px -${Math.floor(i/cols)*s}px"></span>`};
+const SRC={'fishing-rod':'Fishing','crab-cage':'Crab cage','harpoon-gun':'Harpoon','spear':'Spear','fish-barrel':'Fish barrel','common-crate':'Common crate','carbon-crate':'Carbon crate'};
+const srcName=s=>SRC[s]||s.replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());
+
+/* ---------- MODAL ---------- */
+const modal=$('#modal'),sheet=$('#sheet');let lastFocus=null;
+const open=(html,style)=>{lastFocus=document.activeElement;sheet.setAttribute('style',style||'');sheet.innerHTML=`<button class="x" aria-label="Close">×</button>`+html;modal.classList.add('on');sheet.querySelector('.x').focus()};
+const close=()=>{modal.classList.remove('on');lastFocus?.focus?.()};
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.x'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))close()});
+const wiki=n=>`https://fischipedia.org/wiki/${encodeURIComponent(n.replace(/ /g,'_'))}`;
+const showFish=f=>open(`<div class="top"><div class="art">${icon(f.i,96)}</div><div><h3 id="mTitle">${esc(f.n)}</h3><p style="margin:6px 0 0">${rtag(f.r)} ${f.lim?'<span class="muted">Limited or event</span>':''}</p></div></div>
+<dl><dt>Where</dt><dd>${esc(f.l||'—')}${f.m&&f.m!==f.l?`<br><span class="muted">${esc(f.m)}</span>`:''}</dd><dt>Weather</dt><dd>${esc(f.w||'Any')}</dd><dt>Time</dt><dd>${esc(f.t||'Any')}</dd><dt>Season</dt><dd>${esc(f.s||'Any')}</dd><dt>Bait</dt><dd>${esc(f.b||'Any')}</dd><dt>Caught by</dt><dd>${esc((f.src||'').split(',').filter(Boolean).map(srcName).join(', ')||'—')}</dd><dt>Avg weight</dt><dd>${fmt2(num(f.kg))} kg</dd><dt>C$ per kg</dt><dd>${fmt2(num(f.ck))}</dd><dt>Avg value</dt><dd><b>${fmt2(num(f.v))} C$</b></dd></dl>
+<p style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0"><button class="btn" id="toCalc">Price it with mutations</button><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="fish/${f.u}.html">Full page</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="${wiki(f.n)}">Fischipedia</a></p>`,rc(f.r));
+sheet.addEventListener('click',e=>{if(e.target.id==='toCalc'){const n=sheet.querySelector('h3').textContent;close();setCalcFish(n);$('#calcBox').scrollIntoView({block:'center'})}});
+
+/* ---------- FISH ---------- */
+let fishShown=96;const FS=['Spring','Summer','Autumn','Winter'],FW=['Clear','Rain','Foggy','Windy','Stormy'],FT=['Day','Night'];
+const okCond=(val,list,want)=>{if(!want)return true;const has=list.filter(w=>val.includes(w));return !has.length||val.includes(want)};
+const area=f=>f.m||((f.l||'').split(', ')[0])||'Unknown';
+let rarOn=new Set();
+const renderFish=(keep)=>{if(!keep)fishShown=96;
+  const q=$('#fName').value.trim().toLowerCase(),A2=$('#fArea').value,S=$('#fSea').value,W=$('#fWea').value,T=$('#fTim').value,B=$('#fBait').value,lim=$('#fLim').checked,cage=$('#fCage').checked,so=$('#fSort').value;
+  let rows=D.fish.filter(f=>(lim||!f.lim)&&(!q||f.n.toLowerCase().includes(q))&&(!A2||(A2==='__lim'?f.lim:area(f).split(', ').includes(A2)||f.l.split(', ').includes(A2)))&&(!rarOn.size||rarOn.has(f.r))&&okCond(f.s,FS,S)&&okCond(f.w,FW,W)&&okCond(f.t,FT,T)&&(!B||(f.b||'').split(', ').includes(B))&&(!cage||(f.src||'').includes('crab-cage')));
+  const key={r:f=>-RK(f.r),n:f=>f.n.toLowerCase(),v:f=>-(num(f.v)||0),kg:f=>-(num(f.kg)||0)}[so];
+  rows.sort((a,b)=>{const x=key(a),y=key(b);return x<y?-1:x>y?1:a.n.localeCompare(b.n)});
+  $('#fCount').textContent=`${rows.length.toLocaleString('en-GB')} fish`;
+  $('#fishGrid').innerHTML=rows.length?rows.slice(0,fishShown).map(f=>`<button class="card" style="${rc(f.r)}" data-f="${D.fish.indexOf(f)}"><span class="art">${icon(f.i,64)}</span><b>${esc(f.n)}</b>${rtag(f.r)}<small>${esc(area(f).split(', ')[0])}</small></button>`).join(''):'<p class="empty">Nothing bites with those filters. Loosen one.</p>';
+  $('#fMore').hidden=rows.length<=fishShown;$('#fMore').textContent=`Show more fish (${(rows.length-fishShown).toLocaleString('en-GB')} left)`;
+};
+$('#fishGrid').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(c)showFish(D.fish[+c.dataset.f])});
+$('#fMore').onclick=()=>{fishShown+=96;renderFish(true)};
+
+/* ---------- RODS ---------- */
+let rodShown=48;const cmpSet=[];
+const how=r=>{const s=r.src;if(r.j.startsWith('Limited')||!r.ob)return 'Limited';if(/^Purchas/.test(s))return 'Purchasing';if(/^Crafting/.test(s))return 'Crafting';if(/Bestiary/.test(s))return 'Bestiary';return 'Quest or NPC'};
+const price=r=>{const m=r.src.match(/([\d,]+)C\$/);return m?+m[1].replace(/,/g,''):NaN};
+const lvl=r=>{const m=r.src.match(/Level (\d+)/);return m?+m[1]:null};
+const region=r=>r.j.replace(/\s*\([\d,]+ XP\)/,'');
+const rv=(r,k)=>k==='price'?price(r):num(r[k]);
+const showRod=r=>open(`<div class="top"><div class="art">${icon(r.i,96)}</div><div><h3 id="mTitle">${esc(r.n)}</h3><p class="muted" style="margin:6px 0 0">${esc(region(r))}${r.ob?'':' · no longer obtainable'}</p></div></div>
+<dl><dt>How to get</dt><dd>${esc(r.src)}</dd><dt>Rod journal</dt><dd>${esc(r.j)}</dd><dt>Lure speed</dt><dd>${esc(r.lure)}</dd><dt>Luck</dt><dd>${esc(r.luck)}</dd><dt>Control</dt><dd>${esc(r.ctl)}</dd><dt>Resilience</dt><dd>${esc(r.res)}</dd><dt>Max kg</dt><dd>${esc(r.kg.replace('infkg','Unlimited'))}</dd></dl>
+<p style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0"><a class="btn" style="text-decoration:none" href="rods/${r.u}.html">Full page</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="${wiki(r.n)}">Fischipedia</a></p>`);
+const renderRods=(keep)=>{if(!keep)rodShown=48;
+  const q=$('#rName').value.trim().toLowerCase(),H=$('#rHow').value,so=$('#rSort').value,obt=$('#rObt').checked,mx=parseFloat($('#rMax').value);
+  let rows=D.rods.filter(r=>(!q||r.n.toLowerCase().includes(q))&&(!H||how(r)===H)&&(!obt||r.ob)&&(isNaN(mx)||(price(r)||0)<=mx));
+  rows.sort((a,b)=>{if(so==='n')return a.n.localeCompare(b.n);const x=rv(a,so),y=rv(b,so);const X=isNaN(x)?-1e300:x,Y=isNaN(y)?-1e300:y;return so==='price'?(isNaN(x)?1e300:x)-(isNaN(y)?1e300:y):Y-X});
+  $('#rCount').textContent=`${rows.length} rods`;
+  $('#rodGrid').innerHTML=rows.length?rows.slice(0,rodShown).map(r=>{const k=D.rods.indexOf(r),p=price(r);return `<div class="card rcard" tabindex="0" role="button" data-r="${k}"><span class="art">${icon(r.i,56)}</span><span class="meta"><b>${esc(r.n)}</b><small>${esc(region(r))}${isNaN(p)?'':` · ${fmt(p)} C$`}</small><span class="mini"><span>Luck <b>${esc(r.luck)}</b></span><span>Lure <b>${esc(r.lure)}</b></span><span>Ctrl <b>${esc(r.ctl)}</b></span><span>Res <b>${esc(r.res)}</b></span></span></span><button class="cmpbtn" data-c="${k}" aria-pressed="${cmpSet.includes(k)}" aria-label="Compare ${esc(r.n)}">+</button></div>`}).join(''):'<p class="empty">No rods match.</p>';
+  $('#rMore').hidden=rows.length<=rodShown;$('#rMore').textContent=`Show more rods (${rows.length-rodShown} left)`;
+};
+const STATS=[['Lure','lure','%'],['Luck','luck','%'],['Control','ctl',''],['Resilience','res','%'],['Max kg','kg','']];
+const renderCmp=()=>{const box=$('#cmp');if(!cmpSet.length){box.hidden=true;return}box.hidden=false;const rs=cmpSet.map(k=>D.rods[k]);
+  const best={};STATS.forEach(([,k])=>{best[k]=Math.max(...rs.map(r=>num(r[k])).filter(v=>!isNaN(v)))});
+  const scale=(k,v)=>{if(isNaN(v))return 0;if(k==='kg')return v===Infinity?100:Math.max(3,Math.min(100,Math.log10(Math.max(v,1))/7*100));if(k==='ctl')return Math.max(0,Math.min(100,(v+0.2)/0.9*100));if(!isFinite(v))return v>0?100:0;return Math.max(0,Math.min(100,(v+100)/500*100))};
+  const cols=['#64f0d2','#ffe2a8','#ff6b57'];
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3>Comparing ${rs.length} rod${rs.length>1?'s':''}</h3><button class="chip" id="cmpClear">Clear</button></div><div class="cmpcols">${rs.map((r,ci)=>`<div class="cmpcol"><div class="hd">${icon(r.i,40)}<span>${esc(r.n)}</span></div>${STATS.map(([lab,k])=>{const v=num(r[k]);return `<div class="sbar${v===best[k]&&rs.length>1?' win':''}"><span>${lab}</span><span class="t"><b style="width:${scale(k,v)}%;background:${v<0?'#ff6b57':cols[ci]}"></b></span><span class="v">${esc(k==='kg'?r.kg.replace('infkg','∞').replace('kg',''):r[k])}</span></div>`}).join('')}</div>`).join('')}</div>${rs.length<3?'<p class="muted" style="margin:10px 0 0;font-size:14px">Tap + on another rod to add it.</p>':''}`;
+};
+$('#rodGrid').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){const k=+c.dataset.c,i=cmpSet.indexOf(k);if(i>=0)cmpSet.splice(i,1);else{if(cmpSet.length>=3)cmpSet.shift();cmpSet.push(k)}renderCmp();renderRods(true);return}const r=e.target.closest('[data-r]');if(r)showRod(D.rods[+r.dataset.r])});
+$('#rodGrid').addEventListener('keydown',e=>{const r=e.target.closest('[data-r]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showRod(D.rods[+r.dataset.r])}});
+$('#cmp').addEventListener('click',e=>{if(e.target.id==='cmpClear'){cmpSet.length=0;renderCmp();renderRods(true)}});
+$('#rMore').onclick=()=>{rodShown+=48;renderRods(true)};
+
+/* ---------- ISLANDS ---------- */
+const renderIsl=()=>{const rows=Math.ceil(D.locs.length/M.locCols);
+  $('#islGrid').innerHTML=D.locs.map((l,i)=>{const n=D.fish.filter(f=>!f.lim&&area(f).split(', ').includes(l.n)).length;const cx=(i%M.locCols)/(M.locCols-1)*100,cy=Math.floor(i/M.locCols)/(rows-1)*100;return `<button class="isl" data-l="${esc(l.n)}"><div class="ph" style="background-image:url(${A.locs});background-position:${cx}% ${cy}%"></div><div class="cap"><b>${esc(l.n)}</b><small>${n?n+' fish':''}${l.g?` · ${l.g[0]}, ${l.g[2]}`:''}</small></div></button>`}).join('')};
+$('#islGrid').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;resetFish();$('#fArea').value=b.dataset.l;renderFish();$('#bestiary').scrollIntoView()});
+
+/* ---------- BAIT ---------- */
+let bSort={k:'p',d:-1};
+const renderBait=()=>{const q=$('#bName').value.trim().toLowerCase(),R=$('#bRar').value;const k=bSort.k;
+  let rows=D.bait.filter(b=>(!q||b.n.toLowerCase().includes(q))&&(!R||b.r===R));
+  rows.sort((a,b)=>{let x,y;if(k==='n'||k==='r'){x=a[k];y=b[k];return x.localeCompare(y)*bSort.d}x=num(a[k]);y=num(b[k]);return((isNaN(x)?-1e9:x)-(isNaN(y)?-1e9:y))*bSort.d});
+  $('#baitT tbody').innerHTML=rows.map(b=>`<tr><td><span class="nm">${icon(b.i,40,'bait')}${esc(b.n)}</span></td><td>${rtag(b.r.toLowerCase().replace(/ /g,'-'))}</td><td class="n">${esc(b.p)}</td><td class="n">${esc(b.u)}</td><td class="n">${esc(b.res)}</td><td class="n">${esc(b.lure)}</td><td>${esc(b.ab==='None'?'—':b.ab)}</td><td class="muted">${esc(b.ob)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">No bait matches.</td></tr>'};
+$('#baitT thead').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;bSort={k,d:bSort.k===k?-bSort.d:(k==='n'||k==='r'?1:-1)};renderBait()});
+
+/* ---------- MUTATIONS + CALC ---------- */
+const renderMut=()=>{const q=$('#mName').value.trim().toLowerCase(),T=$('#mType').value;const rows=D.mut.filter(m=>(!q||m.n.toLowerCase().includes(q))&&(!T||m.ty===T)).sort((a,b)=>(b.v||0)-(a.v||0));const mx=Math.max(...rows.map(m=>m.v||0),1);
+  $('#mList').innerHTML=rows.map(m=>`<div class="mrow"><span><b>${esc(m.n)}</b><small>${esc(m.ty)}${m.app?' · appraisable':''}</small></span><span class="t"><b style="width:${Math.max(1,(m.v||0)/mx*100)}%;background:${m.v>=8?'#ff6b57':m.v>=3?'#64f0d2':'#ffe2a8'}"></b></span><span class="v">${m.v}×</span></div>`).join('')||'<p class="empty">No mutation matches.</p>'};
+const ATTR=()=>D.mut.filter(m=>m.ty==='Attributes'&&m.v);
+let attrOn=new Set();
+const setCalcFish=n=>{const f=D.fish.find(x=>x.n===n);$('#cFish').value=n;if(f){$('#cKg').value=num(f.kg)||'';$('#cCk').value=num(f.ck)||''}calc()};
+const calc=()=>{const kg=parseFloat($('#cKg').value)||0,ck=parseFloat($('#cCk').value)||0,mv=parseFloat($('#cMut').value)||1;let v=kg*ck;const st=[`${fmt2(kg)} kg × ${fmt2(ck)} C$/kg = ${fmt2(v)} C$`];
+  if(mv!==1){v*=mv;st.push(`× ${mv} ${$('#cMut').selectedOptions[0].dataset.n} = ${fmt(v)}`)}
+  ATTR().forEach(a=>{if(attrOn.has(a.n)){v*=a.v;st.push(`× ${a.v} ${a.n} = ${fmt(v)}`)}});
+  $('#cOut').textContent=fmt(v)+' C$';$('#cSteps').innerHTML=st.map(s=>`<li>${esc(s)}</li>`).join('');
+  try{localStorage.setItem('tb2-calc',JSON.stringify({f:$('#cFish').value,kg,ck,m:$('#cMut').selectedIndex,a:[...attrOn]}))}catch(e){}};
+$('#cFish').addEventListener('change',()=>setCalcFish($('#cFish').value));
+['#cKg','#cCk'].forEach(s=>$(s).addEventListener('input',calc));$('#cMut').onchange=calc;
+$('#cAttr').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const n=b.dataset.a;attrOn.has(n)?attrOn.delete(n):attrOn.add(n);b.setAttribute('aria-pressed',attrOn.has(n));calc()});
+
+/* ---------- ENCHANTS ---------- */
+let eTab='Regular';
+const renderEnch=()=>{const groups=[...new Set(D.ench.map(e=>e.g))];$('#eTabs').innerHTML=groups.map(g=>`<button class="chip" data-t="${esc(g)}" aria-pressed="${g===eTab}">${esc(g)} · ${D.ench.filter(e=>e.g===g).length}</button>`).join('');
+  $('#eGrid').innerHTML=D.ench.filter(e=>e.g===eTab).map(e=>`<div class="ench" data-e="${esc(e.n)}"><b>${esc(e.n)}</b><p>${esc(e.e)}</p></div>`).join('')};
+$('#eTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){eTab=b.dataset.t;renderEnch()}});
+
+/* ---------- SEARCH ---------- */
+let IDX=[];
+const GROUPS=['Fish','Rods','Bait','Islands','Mutations','Enchants'];
+const score=(h,t,toks)=>{const n=h.k;if(n===t)return 0;if(n.startsWith(t))return 1;if(n.split(/[\s'-]+/).some(w=>w.startsWith(t)))return 2;if(n.includes(t))return 3;if(toks.every(w=>n.includes(w)))return 4;if(toks.every(w=>(n+' '+h.extra).includes(w)))return 6;return 99};
+const bindSearch=(q,res)=>{let act=-1,list=[];
+  const close=()=>{res.classList.remove('on');q.setAttribute('aria-expanded','false');act=-1};
+  const draw=()=>{const raw=q.value.trim(),t=raw.toLowerCase();if(!t||!D){close();return}const toks=t.split(/\s+/);
+    const scored=IDX.map(h=>[h,score(h,t,toks)]).filter(x=>x[1]<99).sort((a,b)=>a[1]-b[1]||a[0].k.length-b[0].k.length);
+    list=[];let html='';
+    GROUPS.forEach(g=>{const gs=scored.filter(x=>x[0].g===g);if(!gs.length)return;html+=`<h4>${g} · ${gs.length}</h4>`;
+      gs.slice(0,6).forEach(([h])=>{list.push(()=>h.go());html+=`<button role="option" data-j="${list.length-1}">${h.ic}<span>${esc(h.n)}</span><small>${esc(h.tag)}</small></button>`});
+      if(gs.length>6&&h_all[g]){list.push(()=>h_all[g](raw));html+=`<button class="all" data-j="${list.length-1}">See all ${gs.length} ${g.toLowerCase()} matching “${esc(raw)}”</button>`}});
+    res.innerHTML=html||`<p class="empty">Nothing called “${esc(raw)}”. Try fewer letters.</p>`;res.classList.add('on');q.setAttribute('aria-expanded','true');act=-1};
+  const go=j=>{close();q.value='';list[j]?.()};
+  const mark=()=>res.querySelectorAll('[data-j]').forEach((b,i)=>{b.classList.toggle('act',i===act);if(i===act)b.scrollIntoView({block:'nearest'})});
+  q.addEventListener('input',draw);q.addEventListener('focus',()=>{if(q.value.trim())draw()});
+  res.addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)go(+b.dataset.j)});
+  q.addEventListener('keydown',e=>{const n=res.querySelectorAll('[data-j]').length;
+    if(e.key==='ArrowDown'&&n){e.preventDefault();act=(act+1)%n;mark()}
+    else if(e.key==='ArrowUp'&&n){e.preventDefault();act=(act-1+n)%n;mark()}
+    else if(e.key==='Enter'){e.preventDefault();const b=res.querySelectorAll('[data-j]')[act<0?0:act];if(b)go(+b.dataset.j)}
+    else if(e.key==='Escape'){close();q.blur()}});
+  document.addEventListener('click',e=>{if(!e.target.closest('.gsearch')||!res.parentElement.contains(e.target))close()});
+};
+const h_all={Fish:t=>{resetFish();$('#fLim').checked=true;$('#fName').value=t;renderFish();$('#bestiary').scrollIntoView()},Rods:t=>{$('#rName').value=t;$('#rHow').value='';$('#rObt').checked=false;renderRods();$('#rods').scrollIntoView()},Bait:t=>{$('#bName').value=t;renderBait();$('#bait').scrollIntoView()},Mutations:t=>{$('#mName').value=t;$('#mType').value='';renderMut();$('#mutations').scrollIntoView()}};
+bindSearch($('#q'),$('#res'));bindSearch($('#q2'),$('#res2'));
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#q2').focus()}});
+
+/* ---------- FILTER UI ---------- */
+const resetFish=()=>{['#fName','#fArea','#fSea','#fWea','#fTim','#fBait'].forEach(s=>$(s).value='');$('#fSort').value='r';$('#fCage').checked=false;rarOn.clear();document.querySelectorAll('#fRars [data-r]').forEach(b=>b.setAttribute('aria-pressed','false'))};
+['#fArea','#fSea','#fWea','#fTim','#fBait','#fSort','#fLim','#fCage'].forEach(s=>$(s).addEventListener('change',()=>renderFish()));
+$('#fName').addEventListener('input',()=>renderFish());
+$('#fReset').onclick=()=>{resetFish();renderFish()};
+$('#fRars').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;rarOn.has(k)?rarOn.delete(k):rarOn.add(k);b.setAttribute('aria-pressed',rarOn.has(k));renderFish()});
+['#rHow','#rSort','#rObt'].forEach(s=>$(s).addEventListener('change',()=>renderRods()));['#rName','#rMax'].forEach(s=>$(s).addEventListener('input',()=>renderRods()));
+['#bName'].forEach(s=>$(s).addEventListener('input',renderBait));$('#bRar').onchange=renderBait;
+$('#mName').addEventListener('input',renderMut);$('#mType').onchange=renderMut;
+
+/* ---------- BOOT ---------- */
+const boot=d=>{D=d;M=d.meta;
+  const snap=new Date(M.fetched);$('#snap').textContent=snap.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const nf=d.fish.filter(f=>!f.lim).length;
+  $('#counts').innerHTML=[[d.fish.length.toLocaleString('en-GB'),'fish'],[d.rods.length,'rods'],[d.bait.length,'bait'],[d.mut.length,'mutations'],[d.ench.length,'enchants']].map(([n,l])=>`<span><b>${n}</b>${l}</span>`).join('');
+  $('#status').textContent='';
+  const majors=d.locs.map(l=>l.n);const others=[...new Set(d.fish.filter(f=>!f.lim&&!f.m).map(f=>(f.l||'').split(', ')[0]).filter(Boolean))].sort();
+  $('#fArea').innerHTML='<option value="">Everywhere</option><optgroup label="Islands">'+majors.map(x=>`<option>${esc(x)}</option>`).join('')+'</optgroup><optgroup label="Other areas">'+others.map(x=>`<option>${esc(x)}</option>`).join('')+'</optgroup><option value="__lim">Limited and event fish</option>';
+  const baits=[...new Set(d.fish.flatMap(f=>(f.b||'').split(', ')).filter(Boolean))].sort();
+  $('#fBait').innerHTML='<option value="">Any</option>'+baits.map(x=>`<option>${esc(x)}</option>`).join('');
+  const usedR=[...new Set(d.fish.map(f=>f.r))].sort((a,b)=>(RI[a]??99)-(RI[b]??99));
+  $('#fRars').innerHTML=usedR.map(r=>`<button class="chip" data-r="${esc(r)}" aria-pressed="false"><i style="background:${(RARS[RI[r]]||[,,'#aaa'])[3]||(RARS[RI[r]]||[,,'#aaa'])[2]}"></i>${esc(rname(r))}</button>`).join('');
+  $('#bRar').innerHTML='<option value="">Any</option>'+[...new Set(d.bait.map(b=>b.r))].map(x=>`<option>${esc(x)}</option>`).join('');
+  $('#mType').innerHTML='<option value="">All types</option>'+[...new Set(d.mut.map(m=>m.ty))].map(x=>`<option>${esc(x)}</option>`).join('');
+  $('#fishList').innerHTML=d.fish.filter(f=>!f.lim).map(f=>`<option value="${esc(f.n)}">`).join('');
+  $('#cMut').innerHTML='<option value="1" data-n="None">None (1×)</option>'+d.mut.filter(m=>m.ty!=='Attributes'&&m.v).sort((a,b)=>b.v-a.v).map(m=>`<option value="${m.v}" data-n="${esc(m.n)}">${esc(m.n)} (${m.v}×)</option>`).join('');
+  $('#cAttr').innerHTML=ATTR().map(a=>`<button class="chip" data-a="${esc(a.n)}" aria-pressed="false">${esc(a.n)} ${a.v}×</button>`).join('');
+  const locRows=Math.ceil(d.locs.length/M.locCols);
+  const locIc=i=>`<span class="ic" style="width:56px;height:32px;border-radius:6px;background-image:url(${A.locs});background-size:${M.locCols*56}px auto;background-position:-${(i%M.locCols)*56}px -${Math.floor(i/M.locCols)*31.5}px"></span>`;
+  const mc=v=>v>=8?'#ff6b57':v>=3?'#64f0d2':'#ffe2a8';
+  IDX=[...d.fish.map(f=>({g:'Fish',n:f.n,k:f.n.toLowerCase(),extra:[rname(f.r),f.l,f.m,f.b,f.w,f.t,f.s,f.lim?'limited event':''].join(' ').toLowerCase(),tag:`${rname(f.r)} · ${area(f).split(', ')[0]}`,ic:icon(f.i,36),go:()=>showFish(f)})),
+    ...d.rods.map(r=>({g:'Rods',n:r.n,k:r.n.toLowerCase(),extra:(r.j+' '+r.src+' rod').toLowerCase(),tag:`Rod · ${region(r)}`,ic:icon(r.i,36),go:()=>showRod(r)})),
+    ...d.bait.map(b=>({g:'Bait',n:b.n,k:b.n.toLowerCase(),extra:(b.r+' bait '+b.ob).toLowerCase(),tag:`${b.r} bait`,ic:icon(b.i,36,'bait'),go:()=>{$('#bName').value=b.n;$('#bRar').value='';renderBait();$('#bait').scrollIntoView()}})),
+    ...d.locs.map((l,i)=>({g:'Islands',n:l.n,k:l.n.toLowerCase(),extra:'island location',tag:'Island',ic:locIc(i),go:()=>{resetFish();$('#fArea').value=l.n;renderFish();$('#bestiary').scrollIntoView()}})),
+    ...d.mut.map(m=>({g:'Mutations',n:m.n,k:m.n.toLowerCase(),extra:(m.ty+' mutation '+m.src).toLowerCase(),tag:`${m.ty} mutation`,ic:`<span class="badge" style="background:${mc(m.v)}">${m.v}×</span>`,go:()=>{$('#mName').value=m.n;$('#mType').value='';renderMut();$('#mutations').scrollIntoView()}})),
+    ...d.ench.map(e=>({g:'Enchants',n:e.n,k:e.n.toLowerCase(),extra:(e.g+' enchant '+e.e).toLowerCase(),tag:`${e.g} enchant`,ic:`<span class="badge" style="background:#c9b8ff">✦</span>`,go:()=>{eTab=e.g;renderEnch();$('#enchants').scrollIntoView();const el=[...document.querySelectorAll('#eGrid [data-e]')].find(x=>x.dataset.e===e.n);if(el){el.style.outline='3px solid #64f0d2';setTimeout(()=>el.style.outline='',1800)}}}))];
+  renderFish();renderRods();renderCmp();renderIsl();renderBait();renderMut();renderEnch();
+  const P=new URLSearchParams(location.search);
+  let s=null;try{s=JSON.parse(localStorage.getItem('tb2-calc')||'null')}catch(e){}
+  if(s){$('#cFish').value=s.f||'';$('#cKg').value=s.kg;$('#cCk').value=s.ck;$('#cMut').selectedIndex=s.m||0;(s.a||[]).forEach(n=>{attrOn.add(n);const b=document.querySelector(`#cAttr [data-a="${CSS.escape(n)}"]`);if(b)b.setAttribute('aria-pressed','true')});calc()}
+  else{const big=d.fish.find(f=>f.n==='Megalodon')||d.fish.find(f=>f.r==='mythic');if(big)setCalcFish(big.n);calc()}
+  const cf=P.get('calc')&&d.fish.find(f=>f.u===P.get('calc'));if(cf){setCalcFish(cf.n);setTimeout(()=>$('#calcBox').scrollIntoView({block:'center'}),50)}
+  if(P.get('q')){const qq=$('#q2');qq.value=P.get('q');qq.focus();qq.dispatchEvent(new Event('input'))}
+};
+fetch(A.data).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(boot).catch(e=>{$('#status').textContent='Could not load the bestiary data ('+e.message+'). Reload the page to try again.'});
+}
+</script>
+</body>
+</html>

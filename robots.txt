@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cohenembleton73-cloud.github.io/tidebook/sitemap.xml
