@@ -240,6 +240,7 @@ def page(path, title, desc, body, img=None, active='', layout='page'):
     og = f'<meta property="og:image" content="{BASE}/{img}">' if img else ''
     doc = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-site-verification" content="pzmIZSHB0fdLIS3mPh_BHP6rGdgImC9caaWI65sgPHk">
 <title>{e(title)}</title><meta name="description" content="{e(desc[:300])}"><link rel="canonical" href="{e(canon)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tidebook"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc[:300])}"><meta property="og:url" content="{e(canon)}">{og}
 <meta name="color-scheme" content="light dark"><link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml">
