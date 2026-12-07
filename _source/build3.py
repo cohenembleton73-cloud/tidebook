@@ -139,7 +139,7 @@ def rewrite(h, up, icons=True):
         if r:
             ico = f'<img class="li" src="{up}{r["ic"]}" alt="" loading="lazy">' if icons and r.get('ic') and r['kind'] in ('fish', 'rod', 'item', 'bait') else ''
             return f'<a href="{up}{r["url"]}">{ico}{inner}</a>'
-        return f'<a class="ext" href="{e(wiki(tgt))}" rel="nofollow">{inner}</a>'
+        return inner
     h = LINK.sub(a, h)
     h = re.sub(r'<span class="mut" data-c="(#[0-9a-fA-F]{3,8})">', r'<span class="mut" style="--c:\1">', h)
     h = re.sub(r'<span class="it" data-r="([a-z-]+)">', lambda m: f'<span class="it" style="--rc:{rinfo(m.group(1))[2]}">', h)
@@ -232,6 +232,8 @@ for r in D['rods']:
 NAV = [('fish/', 'Fish'), ('rods/', 'Rods'), ('items/', 'Items'), ('quests/', 'Quests'), ('islands/', 'Islands'), ('npcs/', 'NPCs'), ('bait/', 'Bait'), ('mutations/', 'Mutations'), ('enchants.html', 'Enchants'), ('titles.html', 'Titles'), ('calculator.html', 'Calculator'), ('updates/', 'Updates'), ('wiki/', 'Guides')]
 def page(path, title, desc, body, img=None, active='', layout='page'):
     up = '../' * path.count('/')
+    body = re.sub(r'\[?\s*<a\b[^>]*fischipedia\.org[^>]*action=edit[^>]*>.*?</a>\s*\]?', '', body, flags=re.S)
+    body = re.sub(r'<a\b[^>]*href="[^"]*(?:fischipedia\.org|miraheze\.org|wikitide\.net)[^"]*"[^>]*>(.*?)</a>', r'\1', body, flags=re.S)
     body = collapse_dups(body)
     canon = f"{BASE}/{path}".replace('index.html', '')
     nav = ''.join(f'<a href="{up}{h}"{" class=on" if active == lab else ""}>{lab}</a>' for h, lab in NAV)
@@ -241,7 +243,7 @@ def page(path, title, desc, body, img=None, active='', layout='page'):
 <title>{e(title)}</title><meta name="description" content="{e(desc[:300])}"><link rel="canonical" href="{e(canon)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tidebook"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc[:300])}"><meta property="og:url" content="{e(canon)}">{og}
 <meta name="color-scheme" content="light dark"><link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{up}assets/site.css"></head>
 <body data-root="{up}">
 <header class="top"><div class="bar"><a class="brand" href="{up}"><img src="{up}assets/favicon.svg" width="30" height="30" alt="">Tidebook</a>
@@ -249,7 +251,7 @@ def page(path, title, desc, body, img=None, active='', layout='page'):
 <nav class="nav">{nav}</nav></header>
 <main class="{layout}">{body}</main>
 <footer class="foot"><div><b>Tidebook</b> is a fan-made Fisch guide, not affiliated with the Fisch developers or Roblox.</div>
-<div>Content and images come from <a href="https://fischipedia.org/wiki/Fisch_Wiki">Fischipedia</a>, the official Fisch Wiki, and its editors, under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Tidebook is shared under the same licence. Synced {e(SNAP)}.</div></footer>
+<div>Content and images are from the Fisch Wiki community and its editors, under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="nofollow">CC BY-NC-SA 4.0</a>. Tidebook is shared under the same licence. Synced {e(SNAP)}.</div></footer>
 <script src="{up}assets/site.js" defer></script></body></html>'''
     doc = doc.encode('utf-16', 'surrogatepass').decode('utf-16', 'replace').replace('\ufffd', '')
     full = os.path.join(OUT, path); os.makedirs(os.path.dirname(full) or OUT, exist_ok=True)
@@ -283,7 +285,7 @@ def rewrite_plain(t):
             out = out.replace(e(nm.strip()), f'<a href="{r["url"]}">{e(nm.strip())}</a>', 1)
     return out
 def quote(txt): return f'<blockquote class="flavor">{txt}</blockquote>' if txt else ''
-def src_foot(name): return f'<p class="src">Source: <a href="{e(wiki(name))}">{e(name)} on Fischipedia</a></p>'
+def src_foot(name): return ''
 def chip(t, cls=''): return f'<span class="chip {cls}">{t}</span>'
 def mini(items, up, keep=False):
     out = []

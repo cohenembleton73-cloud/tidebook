@@ -1,14 +1,14 @@
 /* Tidebook v3 — a fan wiki that reads like a reference book: calm surfaces, real tables,
    game colour only where the game has it (rarity, mutation colours, quest cards). Light + dark. */
-:root{--xmas-r:#b3202e;--xmas-g:#14553b;--bg:#f2f5f3;--sf:#fff;--sf2:#f7f8fa;--ink:#17202a;--dim:#5d6975;--line:#dde2e7;--link:#0a5fae;--head:#123d2d;--gold:#f4c152;--ok:#1f8a4c;--no:#b3261e;--shadow:0 1px 2px #0000000d,0 2px 8px #0000000a}
+:root{--fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--xmas-r:#b3202e;--xmas-g:#14553b;--bg:#f2f5f3;--sf:#fff;--sf2:#f7f8fa;--ink:#17202a;--dim:#5d6975;--line:#dde2e7;--link:#0a5fae;--head:#123d2d;--gold:#f4c152;--ok:#1f8a4c;--no:#b3261e;--shadow:0 1px 2px #0000000d,0 2px 8px #0000000a}
 @media (prefers-color-scheme:dark){:root{--bg:#0c1216;--sf:#131c22;--sf2:#18232b;--ink:#e4ebf0;--dim:#93a2ae;--line:#24323c;--link:#73b8ff;--head:#0b2419;--ok:#47c27a;--no:#ff7a70;--shadow:none}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 var(--fb);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 a.ext{color:inherit;border-bottom:1px dotted var(--dim)}
-h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.2;margin:0}
-h2{font-size:20px;font-weight:600;margin:28px 0 10px}h3{font-size:16.5px;font-weight:600;margin:20px 0 8px}
+h1,h2,h3{font-family:var(--fd);line-height:1.12;margin:0;letter-spacing:-.02em;font-weight:700}
+h2{font-size:22px;margin:30px 0 10px}h3{font-size:17px;margin:20px 0 8px}
 p{margin:0 0 10px}ul,ol{padding-left:22px;margin:0 0 10px}li{margin:2px 0}
 hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 small{font-size:12.5px}
@@ -22,7 +22,7 @@ small{font-size:12.5px}
 /* header */
 .top{background:var(--head);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 1px 0 #ffffff14}
 .bar{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 18px 6px}
-.brand{display:flex;align-items:center;gap:9px;color:#fff;font:700 22px Rubik,sans-serif;letter-spacing:-.01em}.brand:hover{text-decoration:none}
+.brand{display:flex;align-items:center;gap:9px;color:#fff;font:700 22px var(--fd);letter-spacing:-.01em}.brand:hover{text-decoration:none}
 .search{position:relative;flex:1;max-width:560px;margin-left:auto}
 .search input{width:100%;font-size:15px;padding:9px 12px;border:1px solid #ffffff26;border-radius:8px;background:#ffffff14;color:#fff}
 .search input::placeholder{color:#c9d6de}
@@ -58,7 +58,7 @@ h1.pt{font-size:30px;margin:2px 0 12px}
 .chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}.chip.no{color:var(--no);border-color:color-mix(in srgb,var(--no) 40%,transparent)}
 .facts{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px}
 .facts div{display:flex;flex-direction:column}.facts span{font-size:12px;color:var(--dim)}.facts b{font-size:15px}
-.mutbig{font:700 34px Rubik,sans-serif;color:var(--c)}
+.mutbig{font:700 34px var(--fd);color:var(--c)}
 .banner{background:#0c2533 center 55%/cover no-repeat;border-radius:14px;overflow:hidden;min-height:220px;display:flex;align-items:flex-end;box-shadow:var(--shadow)}
 .banner>div{width:100%;padding:70px 22px 18px;background:linear-gradient(transparent,#06141cdd);color:#fff}
 .banner h1{font-size:36px;margin:0 0 4px}.banner p{margin:0;color:#dbe7ee;max-width:70ch}
@@ -76,7 +76,7 @@ h1.pt{font-size:30px;margin:2px 0 12px}
 .ib th{text-align:left;font-weight:600;color:var(--dim);padding:6px 14px;width:42%;vertical-align:top}
 .ib td{padding:6px 14px 6px 0;vertical-align:top}
 .ib tr+tr{border-top:1px solid var(--line)}
-.ib tr.g th{color:var(--ink);background:var(--sf2);font:600 12px Rubik,sans-serif;text-transform:none;padding:6px 14px}
+.ib tr.g th{color:var(--ink);background:var(--sf2);font:600 12px var(--fd);text-transform:none;padding:6px 14px}
 .ib td ul{padding:0;margin:0;list-style:none}
 .src{margin:0;padding:10px 14px;border-top:1px solid var(--line);font-size:13px}
 .toc{padding:10px 0}.toc h2{font-size:13px;color:var(--dim);margin:0;padding:0 14px 6px}
@@ -85,7 +85,7 @@ h1.pt{font-size:30px;margin:2px 0 12px}
 /* content blocks */
 blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--line);color:var(--dim)}
 blockquote.flavor{background:linear-gradient(135deg,#102c3c,#0b1e29);color:#eaf3f7;border:0;border-radius:10px;padding:16px 18px;font-style:italic;font-size:15.5px;position:relative}
-blockquote.flavor::before{content:"Bestiary";display:block;font:600 11px Rubik,sans-serif;font-style:normal;color:var(--gold);margin-bottom:4px}
+blockquote.flavor::before{content:"Bestiary";display:block;font:600 11px var(--fd);font-style:normal;color:var(--gold);margin-bottom:4px}
 .where,.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
 .where>div,.kv>div{background:var(--sf2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .where span,.kv span{display:block;font-size:12px;color:var(--dim)}
@@ -94,7 +94,7 @@ blockquote.flavor::before{content:"Bestiary";display:block;font:600 11px Rubik,s
 .sbar .t{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.sbar .t b{display:block;height:100%;background:linear-gradient(90deg,#2a8fc7,#46c6a8);border-radius:99px}
 .sbar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .dbox,.qbox{background:var(--sf2);border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden}
-.dbox .bt,.qbox .bt{padding:8px 12px;font-family:Rubik,sans-serif;font-weight:600;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.dbox .bt,.qbox .bt{padding:8px 12px;font-family:var(--fd);font-weight:600;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .dbox .bc,.qbox .bc{padding:10px 14px}
 .qbox{border-left:4px solid #8f6bff}
 .qbox .bt{background:color-mix(in srgb,#8f6bff 10%,var(--sf))}
@@ -151,7 +151,7 @@ tr.hide,[hidden]{display:none!important}
 .isl img{display:block;width:100%;height:auto}.isl span{display:block;padding:8px 12px}
 .isl:hover{border-color:var(--link);text-decoration:none}
 .egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.ench{padding:12px 14px}.ench b{font-family:Rubik,sans-serif}.ench p{margin:4px 0 0;font-size:14px;color:var(--dim)}
+.ench{padding:12px 14px}.ench b{font-family:var(--fd)}.ench p{margin:4px 0 0;font-size:14px;color:var(--dim)}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;margin-top:14px}
 .qnpc{padding:14px 16px}.qnpc h2{margin:0;font-size:18px}.qnpc header{margin-bottom:6px}
 .qnpc .rw{font-size:13.5px;margin-top:4px}
@@ -165,14 +165,14 @@ tr.hide,[hidden]{display:none!important}
 .tile{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--sf);border:1px solid var(--line);border-radius:12px;color:var(--ink);box-shadow:var(--shadow)}
 .tile:hover{border-color:var(--link);text-decoration:none}
 .tile img{width:44px;height:44px;object-fit:contain;flex:none}
-.tile b{display:block;font:600 16px Rubik,sans-serif}.tile span{font-size:12.5px;color:var(--dim)}
+.tile b{display:block;font:600 16px var(--fd)}.tile span{font-size:12.5px;color:var(--dim)}
 .tile em{margin-left:auto;font-style:normal;color:var(--dim);font-size:13px}
 .calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .calc form{display:grid;gap:12px;padding:16px}
 .calc label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .calc input,.calc select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .calc fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.calc .chk{display:flex;font-weight:400;gap:6px;align-items:center}
-.result{padding:18px}.result .big{font:700 36px Rubik,sans-serif;margin:4px 0 8px}.result ol{margin:0;font-size:14px}
+.result{padding:18px}.result .big{font:700 36px var(--fd);margin:4px 0 8px}.result ol{margin:0;font-size:14px}
 .foot{max-width:1280px;margin:34px auto 0;padding:18px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:grid;gap:6px}
 @media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.three{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.nav{flex-wrap:nowrap;scrollbar-width:none}.nav a{flex:none}.top{position:static}.bar{flex-wrap:wrap}.search{max-width:none;flex-basis:100%}.hero{flex-direction:column;align-items:flex-start}.hero .art{width:96px;height:96px}.hero .art img{width:80px;height:80px}.main{padding:4px 16px 16px}.two,.calc{grid-template-columns:minmax(0,1fr)}.banner.home h1{font-size:36px}.qgrid{grid-template-columns:minmax(0,1fr)}}
@@ -194,7 +194,7 @@ main{position:relative;z-index:2}
 @keyframes fall{to{transform:translate3d(40px,105vh,0)}}
 .banner.home::after{content:"Merry Fischmas";position:absolute}
 .banner{position:relative}
-.banner.home>div::before{content:"🎄 Fischmas edition";display:inline-block;font:600 12px Rubik,sans-serif;background:#c8102e;color:#fff;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.banner.home>div::before{content:"🎄 Fischmas edition";display:inline-block;font:600 12px var(--fd);background:#c8102e;color:#fff;padding:3px 10px;border-radius:99px;margin-bottom:8px}
 .banner.home::after{display:none}
 .hero::before{height:5px;background:linear-gradient(90deg,var(--rc),var(--rc) 70%,#c8102e 70%,#c8102e 80%,#fff 80%,#fff 90%,#14553b 90%)}
 .tile:hover,.isl:hover{border-color:#c8102e}
@@ -206,7 +206,7 @@ main{position:relative;z-index:2}
 @media (prefers-color-scheme:dark){.mut{background:color-mix(in srgb,var(--c) 32%,#000);color:#fff}.mut::before{color:var(--c)}}
 .mut a{color:inherit!important}
 .list td .mut{font-size:13px}
-.ttl{font-family:Rubik,sans-serif;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--sf2);border:1px solid var(--line)}
+.ttl{font-family:var(--fd);font-weight:600;padding:1px 8px;border-radius:6px;background:var(--sf2);border:1px solid var(--line)}
 
 /* pictures */
 .hero .art .wimg{width:112px;height:112px;object-fit:contain;border-radius:10px}
