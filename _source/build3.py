@@ -11,6 +11,17 @@ D = json.load(open(os.path.join(SRC, 'data.json')))
 IT = json.load(open(os.path.join(SRC, 'items.json')))
 W = json.load(open(os.path.join(SRC, 'wiki.json')))
 X = json.load(open(os.path.join(SRC, 'extras.json')))
+if os.path.exists(os.path.join(SRC, 'full.json')):
+    FULL = json.load(open(os.path.join(SRC, 'full.json')))
+    for k, p in FULL.items():
+        if '/' in k: continue
+        W[k] = p
+    for k, p in FULL.items():
+        if k.endswith('/Change History'):
+            par = W.get(k.rsplit('/', 1)[0])
+            body = p.get('lead', '') + ''.join(x for _, _, x in p['secs'])
+            if par is not None and body and not any(h == 'Change History' for _, h, _ in par['secs']): par['secs'].append([2, 'Change History', body])
+RDIR = json.load(open(os.path.join(SRC, 'redirects.json'))) if os.path.exists(os.path.join(SRC, 'redirects.json')) else {}
 IT['items'] = [t for t in IT['items'] if not re.match(r'^-?\d+(\.\d+)?, ', t['n']) and '§' not in t['n'] and len(t['n']) > 2]
 M = D['meta']; SNAP = M['fetched'][:10]
 e = lambda s: html.escape(str(s if s is not None else ''), quote=True)
@@ -52,7 +63,7 @@ def srcname(s): return SRCN.get(s, s.replace('-', ' ').capitalize())
 
 # ---------- images ----------
 if os.path.exists(OUT): shutil.rmtree(OUT)
-for d in ('fish', 'rods', 'items', 'islands', 'bait', 'mutations', 'npcs', 'quests', 'wiki', 'img/i', 'img/b', 'img/t', 'img/l', 'assets'): os.makedirs(os.path.join(OUT, d))
+for d in ('fish', 'rods', 'items', 'islands', 'bait', 'mutations', 'npcs', 'quests', 'wiki', 'updates', 'img/i', 'img/b', 'img/t', 'img/l', 'assets'): os.makedirs(os.path.join(OUT, d))
 shutil.copy(os.path.join(SRC, 'hero.webp'), os.path.join(OUT, 'img/hero.webp'))
 def cutter(sheet, cols, cell, folder):
     im = Image.open(os.path.join(SRC, sheet)).convert('RGBA'); done = {}
@@ -82,6 +93,9 @@ open(os.path.join(OUT, 'assets/favicon.svg'), 'w').write('<svg xmlns="http://www
 P, alias = {}, {}
 for k, p in W.items():
     t = p['t']; P.setdefault(t, p); alias[k.lower()] = t; alias[t.lower()] = t
+for k, t in RDIR.items():
+    t = t.split('#')[0]
+    if t in W: alias.setdefault(k.lower(), W[t]['t'])
 ENT = {}
 def reg(name, url, icon, kind, obj=None):
     ENT.setdefault(name.lower(), {'url': url, 'ic': icon, 'kind': kind, 'n': name, 'obj': obj})
@@ -121,7 +135,7 @@ LINK = re.compile(r'<a data-w="([^"]*)">(.*?)</a>', re.S)
 def rewrite(h, up, icons=True):
     h = (h or '').replace('<br></br>', '<br>').replace('<hr></hr>', '<hr>')
     def a(m):
-        tgt = html.unescape(m.group(1)); inner = re.sub(r'^(.{3,}?) \1$', r'\1', m.group(2).strip()); r = resolve(tgt)
+        tgt = html.unescape(m.group(1)); inner = re.sub(r'^(.{3,}?) ?\1$', r'\1', m.group(2).strip()); r = resolve(tgt)
         if r:
             ico = f'<img class="li" src="{up}{r["ic"]}" alt="" loading="lazy">' if icons and r.get('ic') and r['kind'] in ('fish', 'rod', 'item', 'bait') else ''
             return f'<a href="{up}{r["url"]}">{ico}{inner}</a>'
@@ -192,10 +206,12 @@ for r in D['rods']:
         if h == 'Ability':
             for tg in set(re.findall(r'data-w="([^"]*)"', x)):
                 z = resolve(html.unescape(tg))
-                if z and z['kind'] == 'mutation': mut_rods.setdefault(z['n'], []).append(r)
+                if z and z['kind'] == 'mutation':
+                    lines = [strip(lf) for lf in LEAF.findall(x) if f'data-w="{tg}"' in lf]
+                    mut_rods.setdefault(z['n'], []).append((r, lines[0] if lines else ''))
 
 # ---------- page shell ----------
-NAV = [('fish/', 'Fish'), ('rods/', 'Rods'), ('items/', 'Items'), ('quests/', 'Quests'), ('islands/', 'Islands'), ('npcs/', 'NPCs'), ('bait/', 'Bait'), ('mutations/', 'Mutations'), ('enchants.html', 'Enchants'), ('titles.html', 'Titles'), ('calculator.html', 'Calculator'), ('wiki/', 'Guides')]
+NAV = [('fish/', 'Fish'), ('rods/', 'Rods'), ('items/', 'Items'), ('quests/', 'Quests'), ('islands/', 'Islands'), ('npcs/', 'NPCs'), ('bait/', 'Bait'), ('mutations/', 'Mutations'), ('enchants.html', 'Enchants'), ('titles.html', 'Titles'), ('calculator.html', 'Calculator'), ('updates/', 'Updates'), ('wiki/', 'Guides')]
 def page(path, title, desc, body, img=None, active='', layout='page'):
     up = '../' * path.count('/')
     canon = f"{BASE}/{path}".replace('index.html', '')
@@ -250,8 +266,9 @@ def rewrite_plain(t):
 def quote(txt): return f'<blockquote class="flavor">{txt}</blockquote>' if txt else ''
 def src_foot(name): return f'<p class="src">Source: <a href="{e(wiki(name))}">{e(name)} on Fischipedia</a></p>'
 def chip(t, cls=''): return f'<span class="chip {cls}">{t}</span>'
-def mini(items, up):
+def mini(items, up, keep=False):
     out = []
+    if not keep: items = sorted(items, key=lambda x: (-rank(x.get('r', '')) if isinstance(x, dict) and 'r' in x and isinstance(x.get('r'), str) and x.get('r') in RI else 0, (x['n'] if isinstance(x, dict) else x).lower()))
     for x in items:
         r = resolve(x['n']) if isinstance(x, dict) else resolve(x)
         if not r: continue
@@ -306,14 +323,14 @@ for r in D['rods']:
         toc.append(('quest', 'Quest'))
     sk = X['skins'].get(r['n'], [])
     if sk:
-        gal = ''.join(f'<figure><img src="https://static.wikitide.net/fischwiki/thumb/{e(u)}/160px-{e(u.split("/")[-1])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>{e(re.sub(r"^Skin ", "", u.split("/")[-1].rsplit(".", 1)[0].replace("_", " ")))}</figcaption></figure>' for c, u in sk if '/' in u and not u.startswith('//'))
+        gal = ''.join(f'<figure><img src="https://static.wikitide.net/fischwiki/thumb/{e(u)}/160px-{e(u.split("/")[-1])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>{e(re.sub(r"^Skin ", "", u.split("/")[-1].rsplit(".", 1)[0].replace("_", " ")))}</figcaption></figure>' for c, u in sorted(sk, key=lambda z: z[1].split('/')[-1]) if '/' in u and not u.startswith('//'))
         main += f'<h2 id="skins-gallery">Skins ({len(sk)})</h2><div class="gal">{gal}</div>'; toc.append(('skins-gallery', 'Skins'))
     mt = [tt for tt in X['titles'] if tt[0] == 'Rod Mastery Titles' and tt[2].startswith(r['n'] + "'")]
     if mt: main += f'<div class="more">Mastery title: <b>{e(mt[0][1])}</b>. See every <a href="../titles.html#rod-mastery-titles">rod mastery title</a>.</div>'
     if p:
         sx, st = sections(p, up, skip=('Skins',) if sk else ()); main += sx; toc += st
     sim = sorted([x for x in D['rods'] if x is not r and x['ob']], key=lambda x: abs((num(x['luck']) or 0) - (num(r['luck']) or 0)))[:8]
-    main += '<h2 id="similar">Rods with similar luck</h2>' + mini(sim, up); toc.append(('similar', 'Similar rods'))
+    main += '<h2 id="similar">Rods with similar luck</h2>' + mini(sim, up, keep=True); toc.append(('similar', 'Similar rods'))
     side = side_box(r['n'], wiki_ib(p, up) if p else [], src_foot(r['n'])) + toc_box(toc)
     crumbs = f'<a href="../">Home</a> / <a href="./">Rods</a> / {e(r["n"])}'
     page(f"rods/{r['u']}.html", f"{r['n']} – Fisch rod: stats, ability{', quest' if qn else ''} and how to get it | Tidebook", f"{r['n']} in Fisch: luck {r['luck']}, lure {r['lure']}, control {r['ctl']}, resilience {r['res']}, max {r['kg'].replace('infkg', 'unlimited kg')}. How to get it: {r['src']}." + (' Includes the full quest steps.' if qn else ''), article(hero(r['n'], ic(r['ic'], r['n'], up, 96), chips, facts, None, crumbs), main, side), r['ic'], 'Rods')
@@ -390,7 +407,12 @@ for m in D['mut']:
     facts = [('Multiplier', f'{m["v"]}×'), ('Source', e(m['src']))]
     main = f'<p class="lead">{rewrite(p["lead"], up)}</p>' if p and p.get('lead') else ''
     toc = []
-    if m['n'] in mut_rods: main += f'<h2 id="rods">Rods that can give it</h2>' + mini(mut_rods[m['n']], up); toc.append(('rods', 'Rods'))
+    if m['n'] in mut_rods:
+        def pct(line):
+            mm = re.search(r'(\d+(?:\.\d+)?)\s*%', line); return float(mm.group(1)) if mm else -1
+        rows = sorted(mut_rods[m['n']], key=lambda x: (-pct(x[1]), x[0]['n']))
+        main += f'<h2 id="rods">Rods that give {e(m["n"])} ({len(rows)})</h2><div class="tablewrap"><table class="list"><thead><tr><th></th><th>Rod</th><th class="n">Chance</th><th>What the rod does</th></tr></thead><tbody>' + ''.join(f'<tr><td>{ic(r["ic"], "", up, 32)}</td><td><a href="../rods/{r["u"]}.html">{e(r["n"])}</a></td><td class="n"><b>{(str(pct(line)).rstrip("0").rstrip(".") + "%") if pct(line) >= 0 else "—"}</b></td><td class="small">{e(line)}</td></tr>' for r, line in rows) + '</tbody></table></div>'
+        toc.append(('rods', 'Rods'))
     qm = [q for q in QUESTS if f'data-w="{e(m["n"])}"' in q[4]]
     if qm: main += f'<h2 id="quests">Quests that ask for it ({len(qm)})</h2>' + quest_cards(qm[:15], up); toc.append(('quests', 'Quests'))
     if p: sx, st = sections(p, up); main += sx; toc += st
@@ -444,9 +466,9 @@ page('islands/index.html', 'All Fisch islands and locations | Tidebook', 'Every 
 brows = ''.join(f'<tr data-n="{e(b["n"].lower())}" data-p="{num(b["p"]) or 0}" data-u="{num(b["u"]) or 0}" data-res="{num(b["res"]) or 0}" data-lure="{num(b["lure"]) or 0}"><td>{ic(b["ic"], "", "../", 32)}</td><td><a href="{b["u"]}.html">{e(b["n"])}</a><div class="dim small">{e(b["r"])}</div></td><td class="n">{e(b["p"]) or "—"}</td><td class="n">{e(b["u"]) or "—"}</td><td class="n">{e(b["res"]) or "—"}</td><td class="n">{e(b["lure"]) or "—"}</td><td>{e("" if b["ab"] == "None" else b["ab"])}</td><td class="small">{e(b["ob"])}</td></tr>' for b in D['bait'])
 page('bait/index.html', 'All Fisch bait – luck, lure speed and resilience | Tidebook', f"All {len(D['bait'])} Fisch baits with preferred and universal luck, resilience, lure speed, abilities and where to get them.", f'''<p class="crumbs"><a href="../">Home</a> / Bait</p><h1 class="pt">Bait <span class="count" id="cnt">{len(D['bait'])}</span></h1><p>Preferred luck only helps fish that like that bait. Universal luck helps everything.</p>
 <form class="filters" id="bf" data-list="baitT"><input name="q" type="search" placeholder="Name"></form><div class="tablewrap"><table class="list" id="baitT"><thead><tr><th></th><th data-sort="n">Bait</th><th data-sort="p" data-dir="-1" class="n">Pref. luck</th><th data-sort="u" data-dir="-1" class="n">Univ. luck</th><th data-sort="res" data-dir="-1" class="n">Resil.</th><th data-sort="lure" data-dir="-1" class="n">Lure</th><th>Ability</th><th>Where to get it</th></tr></thead><tbody>{brows}</tbody></table></div>''', None, 'Bait', 'wide')
-mrows = ''.join(f'<tr data-n="{e(m["n"].lower())}" data-v="{m["v"] or 0}" data-ty="{e(m["ty"])}"><td><a class="mut" style="--c:{MUTCOL.get(m['n']) or '#8aa'}" href="{m["u"]}.html">{e(m["n"])}</a></td><td>{e(m["ty"])}</td><td class="n"><b>{e(m["v"])}×</b></td><td>{"Yes" if m["app"] else ""}</td><td class="small">{e(m["src"])}</td></tr>' for m in sorted(D['mut'], key=lambda m: -(m['v'] or 0)))
+mrows = ''.join(f'<tr data-n="{e(m["n"].lower())}" data-v="{m["v"] or 0}" data-ty="{e(m["ty"])}"><td><a class="mut" style="--c:{MUTCOL.get(m['n']) or '#8aa'}" href="{m["u"]}.html">{e(m["n"])}</a></td><td>{e(m["ty"])}</td><td class="n"><b>{e(m["v"])}×</b></td><td>{"Yes" if m["app"] else ""}</td><td class="small">{e(m["src"])}</td><td class="n">{len(mut_rods.get(m["n"], [])) or ""}</td></tr>' for m in sorted(D['mut'], key=lambda m: -(m['v'] or 0)))
 page('mutations/index.html', 'All Fisch mutations and sell multipliers | Tidebook', f"All {len(D['mut'])} Fisch mutations ranked by multiplier, with how to get them, rods that give them and quests that need them.", f'''<p class="crumbs"><a href="../">Home</a> / Mutations</p><h1 class="pt">Mutations <span class="count" id="cnt">{len(D['mut'])}</span></h1>
-<form class="filters" id="mf" data-list="mutT"><input name="q" type="search" placeholder="Name"><select name="ty"><option value="">Any type</option>{opt(sorted({m["ty"] for m in D["mut"]}))}</select></form><div class="tablewrap"><table class="list" id="mutT"><thead><tr><th data-sort="n">Mutation</th><th>Type</th><th data-sort="v" data-dir="-1" class="n">Multiplier</th><th>Appraisable</th><th>Source</th></tr></thead><tbody>{mrows}</tbody></table></div>''', None, 'Mutations', 'wide')
+<form class="filters" id="mf" data-list="mutT"><input name="q" type="search" placeholder="Name"><select name="ty"><option value="">Any type</option>{opt(sorted({m["ty"] for m in D["mut"]}))}</select></form><div class="tablewrap"><table class="list" id="mutT"><thead><tr><th data-sort="n">Mutation</th><th>Type</th><th data-sort="v" data-dir="-1" class="n">Multiplier</th><th>Appraisable</th><th>Source</th><th class="n">Rods</th></tr></thead><tbody>{mrows}</tbody></table></div>''', None, 'Mutations', 'wide')
 eg = {}
 for x in D['ench']: eg.setdefault(x['g'], []).append(x)
 eb = ''.join(f'<h2 id="{slugify(g)}">{e(g)}</h2><div class="egrid">' + ''.join(f'<div class="card ench"><b>{e(x["n"])}</b><p>{e(x["e"])}</p></div>' for x in xs) + '</div>' for g, xs in eg.items())
@@ -466,7 +488,7 @@ page('quests/index.html', 'All Fisch quests – every NPC questline, fish and mu
 <form class="filters" id="qf"><input name="q" type="search" placeholder="Search quests by NPC, place, fish or mutation, e.g. shiny, felina, oakling, keystone"></form>
 <h2>Questlines</h2><div class="qgrid">{qcards}</div>
 <h2 id="rods">Rods you get from quests ({len(rod_q)})</h2><div class="tablewrap"><table class="list"><thead><tr><th></th><th>Rod</th><th>Quest NPC</th></tr></thead><tbody>{rod_rows}</tbody></table></div>''', None, 'Quests', 'wide')
-npc_rows = ''.join(f'<tr data-n="{e(t.lower())}"><td><a href="{s}.html">{e(t)}</a></td><td>{e(strip(next((v for g, l, v in p["ib"] if l == "Location"), "")))}</td><td class="n">{len([q for q in QUESTS if q[1] == s]) or ""}</td></tr>' for t, s, p in NPCS)
+npc_rows = ''.join(f'<tr data-n="{e(t.lower())}"><td><a href="{s}.html">{e(t)}</a></td><td>{e(strip(next((v for g, l, v in p["ib"] if l == "Location"), "")))}</td><td class="n">{len([q for q in QUESTS if q[1] == s]) or ""}</td></tr>' for t, s, p in sorted(NPCS, key=lambda z: z[0].lower()))
 page('npcs/index.html', 'All Fisch NPCs – locations and quests | Tidebook', f'All {len(NPCS)} Fisch NPCs with location, quests and dialogue.', f'<p class="crumbs"><a href="../">Home</a> / NPCs</p><h1 class="pt">NPCs <span class="count" id="cnt">{len(NPCS)}</span></h1><form class="filters" id="nf" data-list="npcT"><input name="q" type="search" placeholder="Name"></form><div class="tablewrap"><table class="list" id="npcT"><thead><tr><th data-sort="n">NPC</th><th>Location</th><th class="n">Quests</th></tr></thead><tbody>{npc_rows}</tbody></table></div>', None, 'NPCs', 'wide')
 letters = {}
 for t, s, p in WIKIS: letters.setdefault((t[0].upper() if t[0].isalpha() else '#'), []).append((t, s))
@@ -480,6 +502,16 @@ for g, xs in tg.items():
     lim = len(xs[0]) > 3
     tb += f'<h2 id="{slugify(g)}">{e(g)} <span class="count">{len(xs)}</span></h2><div class="tablewrap"><table class="list"><thead><tr><th>Title</th>{"<th>Still obtainable</th>" if lim else ""}<th>How to get it</th></tr></thead><tbody>' + ''.join(f'<tr data-n="{e((x[1] + " " + x[-1]).lower())}"><td><span class="ttl">{e(x[1])}</span></td>{f"<td>{e(x[2])}</td>" if lim else ""}<td>{rewrite_plain(x[-1])}</td></tr>' for x in xs) + '</tbody></table></div>'
 page('titles.html', 'All Fisch titles and how to get them | Tidebook', f'All {len(X["titles"])} Fisch titles: fish caught, levels, rod mastery, factions, events and secret titles, with how to get each one.', f'<p class="crumbs"><a href="./">Home</a> / Titles</p><h1 class="pt">Titles <span class="count">{len(X["titles"])}</span></h1><div class="pills">' + ''.join(f'<a href="#{slugify(g)}">{e(g)} <span>{len(xs)}</span></a>' for g, xs in tg.items()) + f'</div><form class="filters" id="tf"><input name="q" type="search" placeholder="Search titles or how to get them"></form>{tb}', None, 'Titles', 'wide')
+
+# updates
+VERS = sorted([(t, s, p) for t, s, p in WIKIS if re.match(r'^\d+\.\d+(\.\d+)?$', t)], key=lambda z: [int(x) for x in z[0].split('.')], reverse=True)
+if VERS:
+    rows = ''.join(f'<section class="card upd"><h2><a href="../wiki/{s}.html">Update {e(t)}</a></h2><p class="dim small">{e(next((strip(v) for g, l, v in p["ib"] if "date" in l.lower() or "release" in l.lower()), ""))}</p><p>{e(strip(p.get("lead", ""))[:260])}</p><a href="../wiki/{s}.html">Read the patch notes →</a></section>' for t, s, p in VERS)
+    page('updates/index.html', 'Fisch updates and patch notes | Tidebook', f'{len(VERS)} Fisch updates with full patch notes, newest first, from Fischipedia.', f'<p class="crumbs"><a href="../">Home</a> / Updates</p><h1 class="pt">Updates <span class="count">{len(VERS)}</span></h1><p>Every Fisch version Fischipedia has patch notes for, newest first.</p><div class="ugrid">{rows}</div>', None, 'Updates', 'wide')
+vh = P.get('Version History')
+if vh and not VERS:
+    sx, toc = sections(vh, '../')
+    page('updates/index.html', 'Fisch updates and version history | Tidebook', 'Every Fisch update and patch from Fischipedia\'s version history, newest first.', article(hero('Fisch updates', wimg(vh), chip('Version history'), [], None, '<a href="../">Home</a> / Updates'), f'<p class="lead">{rewrite(vh.get("lead", ""), "../")}</p>' + sx, toc_box(toc) + f'<section class="card ib">{src_foot("Version History")}</section>'), None, 'Updates')
 
 # calculator
 calc_fish = [[f['n'], f['u'], num(f['ck']) or 0, num(f['kg']) or 0] for f in D['fish'] if not f['lim'] and num(f['ck'])]
@@ -501,14 +533,14 @@ top_fish = sorted([f for f in D['fish'] if not f['lim'] and num(f['v'])], key=la
 quest_rods = [resolve(r)['obj'] for r in sorted(rod_q, key=lambda r: -(num(resolve(r)['obj']['luck']) or 0))][:10]
 page('index.html', 'Tidebook – Fisch wiki: fish, rods, quests, totems and items', f"Fan-made Fisch wiki and database: {len(D['fish']):,} fish, {len(D['rods'])} rods, {len(QUESTS)} quests, {len(IT['items']):,} items and {len(NPCS)} NPCs, built from Fischipedia.", f'''<header class="banner home" style="background-image:url(img/hero.webp)"><div><h1>Tidebook</h1><p>Everything in Fisch on one fast site. {len(D['fish']):,} fish, {len(D['rods'])} rods, {len(QUESTS)} quests and {len(IT['items']):,} items, with the steps, fish and mutations each quest needs.</p></div></header>
 <div class="tiles">{tiles}</div>
-<div class="three"><section class="card"><h2>Most valuable fish</h2>{mini(top_fish, '')}<p><a href="fish/">All fish →</a></p></section>
-<section class="card"><h2>Best quest rods</h2>{mini(quest_rods, '')}<p><a href="quests/">All quests →</a></p></section>
+<div class="three"><section class="card"><h2>Most valuable fish</h2>{mini(top_fish, '', keep=True)}<p><a href="fish/">All fish →</a></p></section>
+<section class="card"><h2>Best quest rods</h2>{mini(quest_rods, '', keep=True)}<p><a href="quests/">All quests →</a></p></section>
 <section class="card"><h2>Totems</h2>{mini(items_by.get('Totems', [])[:10], '')}<p><a href="items/#totems">All totems →</a></p></section></div>''', 'img/hero.webp', '', 'wide')
 
 # search index, sitemap, misc
 idx = [[f['n'], 'Fish', rinfo(f['r'])[1], f"fish/{f['u']}.html", f['ic'] or ''] for f in D['fish']] + [[r['n'], 'Rod', region(r), f"rods/{r['u']}.html", r['ic'] or ''] for r in D['rods']] + [[t['n'], 'Item', t['cat'], f"items/{t['u']}.html", t['ic'] or ''] for t in IT['items']] + [[q[0] + ': ' + strip(q[3]), 'Quest', q[2] or 'Quest', f"npcs/{q[1]}.html", ''] for q in QUESTS] + [[t, 'NPC', strip(next((v for g, l, v in p['ib'] if l in ('Location', 'Locations')), '')) or 'NPC', f'npcs/{s}.html', ''] for t, s, p in NPCS] + [[l['n'], 'Island', 'Location', f"islands/{l['u']}.html", ''] for l in D['locs']] + [[b['n'], 'Bait', b['r'], f"bait/{b['u']}.html", b['ic'] or ''] for b in D['bait']] + [[m['n'], 'Mutation', f"{m['v']}×", f"mutations/{m['u']}.html", ''] for m in D['mut']] + [[x['n'], 'Enchant', x['g'], f"enchants.html#{slugify(x['g'])}", ''] for x in D['ench']] + [[t, 'Guide', 'Page', f'wiki/{s}.html', ''] for t, s, p in WIKIS] + [[x[1], 'Title', x[0].replace(' Titles', ''), f'titles.html#{slugify(x[0])}', ''] for x in X['titles']]
 open(os.path.join(OUT, 'assets/search.json'), 'w').write(json.dumps(idx, separators=(',', ':')).encode('utf-16', 'surrogatepass').decode('utf-16', 'replace').replace('\ufffd', ''))
-urls = ['', 'fish/', 'rods/', 'items/', 'quests/', 'islands/', 'npcs/', 'bait/', 'mutations/', 'enchants.html', 'titles.html', 'calculator.html', 'wiki/'] + [f"islands/{l['u']}.html" for l in D['locs']] + [f"fish/{f['u']}.html" for f in D['fish']] + [f"rods/{r['u']}.html" for r in D['rods']] + [f"items/{t['u']}.html" for t in IT['items']] + [f"bait/{b['u']}.html" for b in D['bait']] + [f"mutations/{m['u']}.html" for m in D['mut']] + [f'npcs/{s}.html' for t, s, p in NPCS] + [f'wiki/{s}.html' for t, s, p in WIKIS]
+urls = ['', 'fish/', 'rods/', 'items/', 'quests/', 'islands/', 'npcs/', 'bait/', 'mutations/', 'enchants.html', 'titles.html', 'calculator.html', 'updates/', 'wiki/'] + [f"islands/{l['u']}.html" for l in D['locs']] + [f"fish/{f['u']}.html" for f in D['fish']] + [f"rods/{r['u']}.html" for r in D['rods']] + [f"items/{t['u']}.html" for t in IT['items']] + [f"bait/{b['u']}.html" for b in D['bait']] + [f"mutations/{m['u']}.html" for m in D['mut']] + [f'npcs/{s}.html' for t, s, p in NPCS] + [f'wiki/{s}.html' for t, s, p in WIKIS]
 open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{e(BASE + "/" + u)}</loc><lastmod>{SNAP}</lastmod></url>\n' for u in urls) + '</urlset>\n')
 open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 open(os.path.join(OUT, '.nojekyll'), 'w').write('')

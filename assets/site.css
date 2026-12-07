@@ -226,3 +226,5 @@ tr.hide,[hidden]{display:none!important}
  .brand::before{left:-4px}
  h1.pt{font-size:26px}
 }
+
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.upd{padding:12px 16px}.upd h2{margin:0 0 4px;font-size:18px}
