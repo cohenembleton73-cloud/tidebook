@@ -144,6 +144,22 @@ def rewrite(h, up, icons=True):
     h = re.sub(r'<span class="mut" data-c="(#[0-9a-fA-F]{3,8})">', r'<span class="mut" style="--c:\1">', h)
     h = re.sub(r'<span class="it" data-r="([a-z-]+)">', lambda m: f'<span class="it" style="--rc:{rinfo(m.group(1))[2]}">', h)
     h = re.sub(r'<table>', '<div class="tw"><table>', h); h = h.replace('</table>', '</table></div>')
+    return collapse_dups(h)
+_EXACT_A = re.compile(r'(<a\b[^>]*>(?:(?!</a>).)*?</a>)(?:\s*\1)+', re.S)
+_ICON_A = re.compile(r'<a href="([^"]+)"([^>]*)>((?:(?!</a>|<a ).)*?)</a>\s*<a href="\1"([^>]*)>((?:(?!</a>|<a ).)*?)</a>', re.S)
+def _atxt(s): return re.sub(r'<[^>]+>', '', s).strip()
+def collapse_dups(h):
+    prev = None
+    while prev != h:
+        prev = h
+        h = _EXACT_A.sub(r'\1', h)
+        def r(m):
+            a3, a5 = m.group(3), m.group(5)
+            if _atxt(a3) == _atxt(a5) or not _atxt(a3) or not _atxt(a5):
+                keep3 = len(_atxt(a3)) >= len(_atxt(a5))
+                return f'<a href="{m.group(1)}"{m.group(2) if keep3 else m.group(4)}>{a3 if keep3 else a5}</a>'
+            return m.group(0)
+        h = _ICON_A.sub(r, h)
     return h
 FOLD = {'dialogue', 'catch quips', 'skins', 'change history', 'full bestiary', 'gallery'}
 def sections(p, up, skip=()):
@@ -164,7 +180,9 @@ def wiki_ib(p, up, skip_groups=('Colors', 'Visuals')):
         if g in skip_groups: continue
         l = re.split(r'(?:This|Level required|The (?:fish|rod))', l)[0].strip()
         v = re.sub(r'%\s*(\d+(?:\.\d+)?(?: - \d+(?:\.\d+)?)? seconds)', r'% <small>(\1)</small>', v).replace('infkg', 'Unlimited')
-        v = re.sub(r'(?<=[a-z)>])\s*This [^<.]*\.', '', v)
+        v = re.sub(r'\s*\bThis (?:rod|fish|item|bait)\b[^<.]*\.', '', v)
+        v = re.sub(r'([^.<>]{6,}\.)(\s*\1)+', r'\1', v)
+        v = re.sub(r'\s{2,}', ' ', v).strip()
         v = rewrite(v, up, icons=False)
         if g != grp: rows.append(('__g', g)); grp = g
         rows.append((e(l), v))
@@ -214,6 +232,7 @@ for r in D['rods']:
 NAV = [('fish/', 'Fish'), ('rods/', 'Rods'), ('items/', 'Items'), ('quests/', 'Quests'), ('islands/', 'Islands'), ('npcs/', 'NPCs'), ('bait/', 'Bait'), ('mutations/', 'Mutations'), ('enchants.html', 'Enchants'), ('titles.html', 'Titles'), ('calculator.html', 'Calculator'), ('updates/', 'Updates'), ('wiki/', 'Guides')]
 def page(path, title, desc, body, img=None, active='', layout='page'):
     up = '../' * path.count('/')
+    body = collapse_dups(body)
     canon = f"{BASE}/{path}".replace('index.html', '')
     nav = ''.join(f'<a href="{up}{h}"{" class=on" if active == lab else ""}>{lab}</a>' for h, lab in NAV)
     og = f'<meta property="og:image" content="{BASE}/{img}">' if img else ''

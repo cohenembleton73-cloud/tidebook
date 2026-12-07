@@ -183,7 +183,12 @@ tr.hide,[hidden]{display:none!important}
 .brand{position:relative}
 .brand::before{content:"";position:absolute;left:-6px;top:-10px;width:26px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M2 16C5 6 13 1 22 3l-3 9c-1-3-4-4-6-3L6 16z' fill='%23d7263d'/%3E%3Crect x='1' y='14' width='16' height='5' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='22' cy='3.5' r='3' fill='%23fff'/%3E%3C/svg%3E") no-repeat;transform:rotate(-14deg)}
 .nav a.on{border-bottom-color:#ff4d5e}
-.snow{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+main{position:relative;z-index:2}
+.totop{position:fixed;right:18px;bottom:18px;z-index:60;width:44px;height:44px;border-radius:50%;border:0;background:var(--head);color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 3px 10px #0003;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.totop.on{opacity:.92;transform:none;pointer-events:auto}
+.totop:hover{opacity:1}
+@media (max-width:600px){.totop{right:12px;bottom:12px}}
 .snow i{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff9;animation:fall linear infinite}
 @media (prefers-color-scheme:light){.snow i{background:#cfe3f1;box-shadow:none}}
 @keyframes fall{to{transform:translate3d(40px,105vh,0)}}
