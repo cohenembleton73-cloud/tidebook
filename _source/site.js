@@ -15,7 +15,7 @@
     const hits = d.map(x => [x, score(x[0], t)]).filter(x => x[1] < 99).sort((a, b) => a[1] - b[1] || a[0][0].length - b[0][0].length).slice(0, 60);
     const groups = {}; hits.forEach(([x]) => (groups[x[1]] = groups[x[1]] || []).push(x));
     let html = '';
-    for (const g of ['Fish', 'Rod', 'Item', 'Quest', 'NPC', 'Island', 'Bait', 'Mutation', 'Enchant', 'Guide']) {
+    for (const g of ['Fish', 'Rod', 'Item', 'Quest', 'NPC', 'Island', 'Bait', 'Mutation', 'Enchant', 'Title', 'Guide']) {
       if (!groups[g]) continue;
       html += `<div class="grp">${g === 'Fish' ? 'Fish' : g + 's'}</div>` + groups[g].slice(0, 7).map(x => `<a href="${root}${esc(x[3])}">${x[4] ? `<img src="${root}${esc(x[4])}" width="28" height="28" alt="" loading="lazy">` : '<span class="sp"></span>'}<span>${esc(x[0])}</span><small>${esc(x[2])}</small></a>`).join('');
     }
@@ -74,6 +74,10 @@
 
   const qf = $('#qf');
   if (qf) { const run = () => { const t = qf.elements.q.value.toLowerCase().trim(); document.querySelectorAll('.qnpc').forEach(c => { c.hidden = !!t && !t.split(/\s+/).every(w => c.dataset.n.includes(w)); }); }; qf.addEventListener('input', run); qf.addEventListener('submit', e => e.preventDefault()); }
+  const tf = $('#tf');
+  if (tf) { const run = () => { const t = tf.elements.q.value.toLowerCase().trim(); document.querySelectorAll('table.list tbody tr').forEach(r => r.classList.toggle('hide', !!t && !r.dataset.n.includes(t))); }; tf.addEventListener('input', run); tf.addEventListener('submit', e => e.preventDefault()); }
+  /* snow */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const sn = document.createElement('div'); sn.className = 'snow'; sn.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 28; i++) { const f = document.createElement('i'); f.style.left = (Math.random() * 100) + '%'; f.style.animationDuration = (7 + Math.random() * 9) + 's'; f.style.animationDelay = (-Math.random() * 14) + 's'; f.style.opacity = .35 + Math.random() * .5; f.style.transform = `scale(${.5 + Math.random()})`; sn.appendChild(f); } document.body.appendChild(sn); }
   const wf = $('#wf');
   if (wf) { const run = () => { const t = wf.elements.q.value.toLowerCase().trim(); document.querySelectorAll('.az section').forEach(s => { let n = 0; s.querySelectorAll('li').forEach(li => { const ok = !t || li.dataset.n.includes(t); li.hidden = !ok; if (ok) n++; }); s.hidden = !n; }); }; wf.addEventListener('input', run); wf.addEventListener('submit', e => e.preventDefault()); }
 

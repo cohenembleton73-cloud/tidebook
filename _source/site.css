@@ -1,7 +1,7 @@
 /* Tidebook v3 — a fan wiki that reads like a reference book: calm surfaces, real tables,
    game colour only where the game has it (rarity, mutation colours, quest cards). Light + dark. */
-:root{--bg:#f4f5f7;--sf:#fff;--sf2:#f7f8fa;--ink:#17202a;--dim:#5d6975;--line:#dde2e7;--link:#0a5fae;--head:#0c2533;--gold:#f4c152;--ok:#1f8a4c;--no:#b3261e;--shadow:0 1px 2px #0000000d,0 2px 8px #0000000a}
-@media (prefers-color-scheme:dark){:root{--bg:#0c1216;--sf:#131c22;--sf2:#18232b;--ink:#e4ebf0;--dim:#93a2ae;--line:#24323c;--link:#73b8ff;--head:#081218;--ok:#47c27a;--no:#ff7a70;--shadow:none}}
+:root{--xmas-r:#b3202e;--xmas-g:#14553b;--bg:#f2f5f3;--sf:#fff;--sf2:#f7f8fa;--ink:#17202a;--dim:#5d6975;--line:#dde2e7;--link:#0a5fae;--head:#123d2d;--gold:#f4c152;--ok:#1f8a4c;--no:#b3261e;--shadow:0 1px 2px #0000000d,0 2px 8px #0000000a}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1216;--sf:#131c22;--sf2:#18232b;--ink:#e4ebf0;--dim:#93a2ae;--line:#24323c;--link:#73b8ff;--head:#0b2419;--ok:#47c27a;--no:#ff7a70;--shadow:none}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -175,4 +175,54 @@ tr.hide,[hidden]{display:none!important}
 .result{padding:18px}.result .big{font:700 36px Rubik,sans-serif;margin:4px 0 8px}.result ol{margin:0;font-size:14px}
 .foot{max-width:1280px;margin:34px auto 0;padding:18px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:grid;gap:6px}
 @media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.three{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.nav{flex-wrap:nowrap;scrollbar-width:none}.top{position:static}.bar{flex-wrap:wrap}.search{max-width:none;flex-basis:100%}.hero{flex-direction:column;align-items:flex-start}.hero .art{width:96px;height:96px}.hero .art img{width:80px;height:80px}.main{padding:4px 16px 16px}.two,.calc{grid-template-columns:minmax(0,1fr)}.banner.home h1{font-size:36px}.qgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.nav{flex-wrap:nowrap;scrollbar-width:none}.nav a{flex:none}.top{position:static}.bar{flex-wrap:wrap}.search{max-width:none;flex-basis:100%}.hero{flex-direction:column;align-items:flex-start}.hero .art{width:96px;height:96px}.hero .art img{width:80px;height:80px}.main{padding:4px 16px 16px}.two,.calc{grid-template-columns:minmax(0,1fr)}.banner.home h1{font-size:36px}.qgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- Fischmas theme ---- */
+.top{background:linear-gradient(180deg,#0f3426,#174a36);border-bottom:0}
+.top::after{content:"";display:block;height:6px;background:repeating-linear-gradient(-45deg,#c8102e 0 10px,#fff 10px 20px)}
+.brand{position:relative}
+.brand::before{content:"";position:absolute;left:-6px;top:-10px;width:26px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M2 16C5 6 13 1 22 3l-3 9c-1-3-4-4-6-3L6 16z' fill='%23d7263d'/%3E%3Crect x='1' y='14' width='16' height='5' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='22' cy='3.5' r='3' fill='%23fff'/%3E%3C/svg%3E") no-repeat;transform:rotate(-14deg)}
+.nav a.on{border-bottom-color:#ff4d5e}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.snow i{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff9;animation:fall linear infinite}
+@media (prefers-color-scheme:light){.snow i{background:#cfe3f1;box-shadow:none}}
+@keyframes fall{to{transform:translate3d(40px,105vh,0)}}
+.banner.home::after{content:"Merry Fischmas";position:absolute}
+.banner{position:relative}
+.banner.home>div::before{content:"🎄 Fischmas edition";display:inline-block;font:600 12px Rubik,sans-serif;background:#c8102e;color:#fff;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.banner.home::after{display:none}
+.hero::before{height:5px;background:linear-gradient(90deg,var(--rc),var(--rc) 70%,#c8102e 70%,#c8102e 80%,#fff 80%,#fff 90%,#14553b 90%)}
+.tile:hover,.isl:hover{border-color:#c8102e}
+.card h2,.main h2{scroll-margin-top:130px}
+
+/* ---- mutations: make them pop ---- */
+.mut{--c:#8aa;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.86em;letter-spacing:.01em;padding:1px 9px 1px 7px;margin:1px 4px 1px 0;border-radius:6px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 30%,#fff);color:#111;line-height:1.5;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),0 0 12px color-mix(in srgb,var(--c) 45%,transparent);text-decoration:none!important}
+.mut::before{content:"✦";font-size:.9em;color:color-mix(in srgb,var(--c) 70%,#000)}
+@media (prefers-color-scheme:dark){.mut{background:color-mix(in srgb,var(--c) 32%,#000);color:#fff}.mut::before{color:var(--c)}}
+.mut a{color:inherit!important}
+.list td .mut{font-size:13px}
+.ttl{font-family:Rubik,sans-serif;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--sf2);border:1px solid var(--line)}
+
+/* pictures */
+.hero .art .wimg{width:112px;height:112px;object-fit:contain;border-radius:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:10px 0}
+.gal figure{margin:0;background:var(--sf2);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.gal img{width:100%;height:110px;object-fit:contain}
+.gal figcaption{font-size:12.5px;font-weight:600;margin-top:4px}
+
+/* phones */
+@media(max-width:700px){
+ body{font-size:15px}
+ .hm{display:none}
+ main.page,main.wide{padding:12px}
+ .hero{padding:14px;gap:12px}.hero h1{font-size:26px}
+ .facts{gap:6px 16px}
+ .list td,.list th{padding:5px 6px}
+ .filters input[type=search]{min-width:0;flex-basis:100%}
+ .filters select{flex:1 1 45%}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile span{display:none}
+ .sbar{grid-template-columns:76px minmax(0,1fr) 64px}
+ .qbox .qn{margin-left:0;flex-basis:100%}
+ .brand::before{left:-4px}
+ h1.pt{font-size:26px}
+}
