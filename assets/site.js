@@ -12,12 +12,12 @@
   const draw = async () => {
     const t = q.value.trim().toLowerCase(); if (!t) { box.classList.remove('on'); return; }
     const d = await load();
-    const hits = d.map(x => [x, score(x[0], t)]).filter(x => x[1] < 99).sort((a, b) => a[1] - b[1] || a[0][0].length - b[0][0].length).slice(0, 30);
+    const hits = d.map(x => [x, score(x[0], t)]).filter(x => x[1] < 99).sort((a, b) => a[1] - b[1] || a[0][0].length - b[0][0].length).slice(0, 60);
     const groups = {}; hits.forEach(([x]) => (groups[x[1]] = groups[x[1]] || []).push(x));
     let html = '';
-    for (const g of ['Fish', 'Rod', 'Item', 'Island', 'Bait', 'Mutation', 'Enchant']) {
+    for (const g of ['Fish', 'Rod', 'Item', 'Quest', 'NPC', 'Island', 'Bait', 'Mutation', 'Enchant', 'Guide']) {
       if (!groups[g]) continue;
-      html += `<div class="grp">${g === 'Fish' ? 'Fish' : g + 's'}</div>` + groups[g].slice(0, 8).map(x => `<a href="${root}${esc(x[3])}">${x[4] ? `<img src="${root}${esc(x[4])}" width="28" height="28" alt="" loading="lazy">` : '<span style="width:28px"></span>'}<span>${esc(x[0])}</span><small>${esc(x[2])}</small></a>`).join('');
+      html += `<div class="grp">${g === 'Fish' ? 'Fish' : g + 's'}</div>` + groups[g].slice(0, 7).map(x => `<a href="${root}${esc(x[3])}">${x[4] ? `<img src="${root}${esc(x[4])}" width="28" height="28" alt="" loading="lazy">` : '<span class="sp"></span>'}<span>${esc(x[0])}</span><small>${esc(x[2])}</small></a>`).join('');
     }
     box.innerHTML = html || `<div class="none">Nothing found for "${esc(q.value)}"</div>`; box.classList.add('on'); act = -1;
   };
@@ -52,9 +52,10 @@
   /* ---- list filters ---- */
   const has = (val, list, want) => { if (!want) return true; const any = list.some(w => val.includes(w)); return !any || val.includes(want); };
   const filters = {
-    ff: (r, f) => (f.lim.checked || r.dataset.lim === '0') && (!f.q.value || r.dataset.n.includes(f.q.value.toLowerCase())) && (!f.a.value || r.dataset.a.split(', ').includes(f.a.value)) && (!f.r.value || r.dataset.r === f.r.value) && has(r.dataset.s, ['Spring', 'Summer', 'Autumn', 'Winter'], f.s.value) && has(r.dataset.w, ['Clear', 'Rain', 'Foggy', 'Windy', 'Stormy'], f.w.value) && has(r.dataset.t, ['Day', 'Night'], f.t.value) && (!f.b.value || r.dataset.b.split(', ').includes(f.b.value)) && (!f.cage.checked || r.dataset.src.includes('crab-cage')),
+    ff: (r, f) => (!f.quest.checked || r.dataset.q === '1') && (f.lim.checked || r.dataset.lim === '0') && (!f.q.value || r.dataset.n.includes(f.q.value.toLowerCase())) && (!f.a.value || r.dataset.a.split(', ').includes(f.a.value)) && (!f.r.value || r.dataset.r === f.r.value) && has(r.dataset.s, ['Spring', 'Summer', 'Autumn', 'Winter'], f.s.value) && has(r.dataset.w, ['Clear', 'Rain', 'Foggy', 'Windy', 'Stormy'], f.w.value) && has(r.dataset.t, ['Day', 'Night'], f.t.value) && (!f.b.value || r.dataset.b.split(', ').includes(f.b.value)) && (!f.cage.checked || r.dataset.src.includes('crab-cage')),
     rf: (r, f) => (!f.q.value || r.dataset.n.includes(f.q.value.toLowerCase())) && (!f.ob.checked || r.dataset.ob === '1') && (!f.how.value || r.dataset.how === f.how.value) && (!f.pmax.value || +r.dataset.p <= +f.pmax.value),
     bf: (r, f) => !f.q.value || r.dataset.n.includes(f.q.value.toLowerCase()),
+    nf: (r, f) => !f.q.value || r.dataset.n.includes(f.q.value.toLowerCase()),
     mf: (r, f) => (!f.q.value || r.dataset.n.includes(f.q.value.toLowerCase())) && (!f.ty.value || r.dataset.ty === f.ty.value),
   };
   Object.keys(filters).forEach(id => {
@@ -70,6 +71,11 @@
       document.querySelectorAll('section.cat').forEach(s => { let n = 0; for (const r of s.querySelectorAll('tbody tr')) { const ok = (lim || r.dataset.lim === '0') && (!t || r.dataset.n.includes(t)); r.classList.toggle('hide', !ok); if (ok) n++; } s.hidden = n === 0; s.querySelector('.count').textContent = n; }); };
     itf.addEventListener('input', run); itf.addEventListener('submit', e => e.preventDefault()); run();
   }
+
+  const qf = $('#qf');
+  if (qf) { const run = () => { const t = qf.elements.q.value.toLowerCase().trim(); document.querySelectorAll('.qnpc').forEach(c => { c.hidden = !!t && !t.split(/\s+/).every(w => c.dataset.n.includes(w)); }); }; qf.addEventListener('input', run); qf.addEventListener('submit', e => e.preventDefault()); }
+  const wf = $('#wf');
+  if (wf) { const run = () => { const t = wf.elements.q.value.toLowerCase().trim(); document.querySelectorAll('.az section').forEach(s => { let n = 0; s.querySelectorAll('li').forEach(li => { const ok = !t || li.dataset.n.includes(t); li.hidden = !ok; if (ok) n++; }); s.hidden = !n; }); }; wf.addEventListener('input', run); wf.addEventListener('submit', e => e.preventDefault()); }
 
   /* ---- rod compare ---- */
   const rodT = $('#rodT'), cmp = $('#cmpbox');
