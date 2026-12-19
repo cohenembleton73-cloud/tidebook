@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-site-verification" content="pzmIZSHB0fdLIS3mPh_BHP6rGdgImC9caaWI65sgPHk">
+<title>Fisch Island Map – interactive map of every island | Tidebook</title><meta name="description" content="Interactive Fisch map with every island plotted from its GPS coordinates. Zoom, search and open island pages."><link rel="canonical" href="https://cohenembleton73-cloud.github.io/tidebook/map.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tidebook"><meta property="og:title" content="Fisch Island Map – interactive map of every island | Tidebook"><meta property="og:description" content="Interactive Fisch map with every island plotted from its GPS coordinates. Zoom, search and open island pages."><meta property="og:url" content="https://cohenembleton73-cloud.github.io/tidebook/map.html"><meta property="og:image" content="https://cohenembleton73-cloud.github.io/tidebook/img/hero.webp">
+<meta name="color-scheme" content="light dark"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"></head>
+<body data-root="">
+<header class="top"><div class="bar"><a class="brand" href=""><img src="assets/favicon.svg" width="30" height="30" alt="">Tidebook</a>
+<div class="search"><label for="gq" class="sr">Search</label><input id="gq" type="search" placeholder="Search fish, rods, quests, totems, NPCs…  ( / )" autocomplete="off"><div id="gres" class="gres"></div></div></div>
+<nav class="nav"><a href="fish/">Fish</a><a href="rods/">Rods</a><a href="items/">Items</a><a href="quests/">Quests</a><a href="islands/">Islands</a><a href="npcs/">NPCs</a><a href="bait/">Bait</a><a href="mutations/">Mutations</a><a href="enchants.html">Enchants</a><a href="titles.html">Titles</a><a href="calculator.html">Calculator</a><a href="updates/">Updates</a><a href="stages.html">Stages</a><a href="map.html">Map</a><a href="wiki/">Guides</a></nav></header>
+<main class="wide"><p class="crumbs"><a href="./">Home</a> / Island Map</p><h1 class="pt">Island Map <span class="count" id="mc"></span></h1><p>Drag to move, pinch or scroll to zoom, tap an island for details. Positions are the island GPS coordinates (top-down, north up), so distances are to scale.</p>
+<div class="mapbar"><input id="ms" type="search" placeholder="Find an island" autocomplete="off"><button id="mz+" aria-label="Zoom in">+</button><button id="mz-" aria-label="Zoom out">−</button><button id="mr">Reset</button></div>
+<div class="mapwrap"><svg id="msvg" role="img" aria-label="Map of Fisch islands" touch-action="none"></svg><div id="mpop" class="mpop" hidden></div></div><p class="dim small">GPS data from Fischipedia. Islands without GPS aren't plotted.</p></main>
+<script>(function(){var S=document.getElementById("msvg"),P=document.getElementById("mpop"),D=[],V,B;
+function mk(t,a){var e=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)e.setAttribute(k,a[k]);return e}
+fetch("assets/map.json").then(function(r){return r.json()}).then(function(d){D=d;document.getElementById("mc").textContent=d.length;
+var xs=d.map(function(p){return p.x}),zs=d.map(function(p){return p.z}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),z0=Math.min.apply(0,zs),z1=Math.max.apply(0,zs),pad=Math.max(x1-x0,z1-z0)*.06;
+B=[x0-pad,z0-pad,x1-x0+2*pad,z1-z0+2*pad];V=B.slice();S.setAttribute("viewBox",V.join(" "));S.appendChild(mk("rect",{x:B[0]-1e5,y:B[1]-1e5,width:2e5+B[2],height:2e5+B[3],fill:"var(--mapbg,#1d3b4f)"}));
+var u=Math.max(B[2],B[3])/100;d.forEach(function(p,i){var g=mk("g",{"class":"mk","data-i":i,tabindex:0,role:"link","aria-label":p.n});g.appendChild(mk("circle",{cx:p.x,cy:p.z,r:u*1.1,"class":"dot"}));var t=mk("text",{x:p.x,y:p.z-u*1.8,"class":"lbl","font-size":u*2.2,"text-anchor":"middle"});t.textContent=p.n;g.appendChild(t);S.appendChild(g)});
+});
+function setV(){S.setAttribute("viewBox",V.join(" "));var k=V[2]/B[2];S.style.setProperty("--ls",k<.5?1:0)}
+function zoom(f,cx,cy){var w=V[2]*f,h=V[3]*f;if(w>B[2]*1.5||w<B[2]/30)return;cx=cx==null?V[0]+V[2]/2:cx;cy=cy==null?V[1]+V[3]/2:cy;V=[cx-(cx-V[0])*f,cy-(cy-V[1])*f,w,h];setV()}
+function pt(e){var r=S.getBoundingClientRect();return[V[0]+(e.clientX-r.left)/r.width*V[2],V[1]+(e.clientY-r.top)/r.height*V[3]]}
+document.getElementById("mz+").onclick=function(){zoom(.7)};document.getElementById("mz-").onclick=function(){zoom(1.4)};document.getElementById("mr").onclick=function(){V=B.slice();setV();P.hidden=true};
+S.addEventListener("wheel",function(e){e.preventDefault();var p=pt(e);zoom(e.deltaY<0?.85:1.18,p[0],p[1])},{passive:false});
+var ptr={},drag=null,moved=0,pd=0;
+S.addEventListener("pointerdown",function(e){ptr[e.pointerId]=e;moved=0;var k=Object.keys(ptr);if(k.length==2){var a=ptr[k[0]],b=ptr[k[1]];pd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}drag={x:e.clientX,y:e.clientY,v:V.slice()}});
+S.addEventListener("pointermove",function(e){if(!ptr[e.pointerId])return;ptr[e.pointerId]=e;var k=Object.keys(ptr);if(k.length==2){var a=ptr[k[0]],b=ptr[k[1]],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pd){var m=pt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2});zoom(pd/d,m[0],m[1])}pd=d;moved=9;return}
+if(!drag)return;var r=S.getBoundingClientRect(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=9;V=[drag.v[0]-dx/r.width*drag.v[2],drag.v[1]-dy/r.height*drag.v[3],drag.v[2],drag.v[3]];setV()});
+function up(e){delete ptr[e.pointerId];pd=0;drag=null}S.addEventListener("pointerup",function(e){var g=e.target.closest&&e.target.closest(".mk");if(g&&moved<9)show(+g.dataset.i);else if(!g&&moved<9)P.hidden=true;up(e)});S.addEventListener("pointercancel",up);
+S.addEventListener("keydown",function(e){var g=e.target.closest&&e.target.closest(".mk");if(g&&e.key=="Enter")show(+g.dataset.i)});
+function show(i){var p=D[i];P.innerHTML='<img src="'+p.i+'" alt="" onerror="this.remove()"><div><b>'+p.n+'</b><span class="dim small">'+p.f+' fish · '+p.r+' rods · GPS '+p.x+', '+p.z+'</span><a href="'+p.u+'">Open island page →</a></div><button aria-label="Close" onclick="this.parentNode.hidden=true">×</button>';P.hidden=false;document.querySelectorAll(".mk").forEach(function(g){g.classList.toggle("sel",+g.dataset.i==i)})}
+document.getElementById("ms").oninput=function(){var q=this.value.toLowerCase();document.querySelectorAll(".mk").forEach(function(g){var m=q&&D[+g.dataset.i].n.toLowerCase().indexOf(q)>=0;g.classList.toggle("hit",!!m)});if(!q)return;for(var i=0;i<D.length;i++)if(D[i].n.toLowerCase().indexOf(q)>=0){var p=D[i];V=[p.x-B[2]/6,p.z-B[3]/6,B[2]/3,B[3]/3];setV();show(i);break}}})();</script>
+<footer class="foot"><div><b>Tidebook</b> is a fan-made Fisch guide, not affiliated with the Fisch developers or Roblox.</div>
+<div>Content and images are from the Fisch Wiki community and its editors, under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="nofollow">CC BY-NC-SA 4.0</a>. Tidebook is shared under the same licence. Synced 2026-12-06.</div></footer>
+<script src="assets/site.js" defer></script></body></html>
